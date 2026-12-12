@@ -4,11 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>商品銷售統計與廠商拆帳請款系統</title>
-  <!-- 載入 Google Fonts: Inter 與 Noto Sans TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -35,7 +33,6 @@
       },
     };
   </script>
-  <!-- 載入 SheetJS (xlsx.full.min.js) 用於解析 .xls / .xlsx / .csv 及匯出 .xlsx -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     body {
@@ -46,18 +43,15 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
-    /* 拖曳區高亮樣式 */
     .dropzone-active {
       border-color: #0F766E !important;
       background-color: #E6F4F2 !important;
     }
-    /* 單一廠商正式 A4 請款單紙張樣式 */
     .invoice-sheet {
       max-width: 210mm;
       margin: 0 auto;
       background: #FFFFFF;
     }
-    /* 列印專用樣式：隱藏操作區與上傳區，並支援單一廠商專屬請款單獨立列印 */
     @media print {
       @page {
         size: A4 portrait;
@@ -133,7 +127,6 @@
   </style>
 </head>
 <body class="min-h-screen antialiased">
-  <!-- 頂部導覽與報表抬頭資訊列 -->
   <header class="bg-navy text-white shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -155,7 +148,6 @@
           </div>
         </div>
 
-        <!-- 核對狀態與主要匯出／列印按鈕 -->
         <div class="flex flex-wrap items-center gap-2.5">
           <div id="verifyBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/20 text-emerald-100 border border-emerald-400/40">
             <svg class="w-4 h-4 shrink-0 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -180,9 +172,7 @@
     </div>
   </header>
 
-  <!-- 主內容容器 -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-    <!-- 通知訊息列（取代 alert，顯示匯入結果或錯誤提示） -->
     <div id="toastBanner" class="hidden no-print rounded-xl border px-4 py-3 text-sm flex items-start justify-between gap-3 shadow-sm" role="status" aria-live="polite">
       <div class="flex items-start gap-2.5">
         <span id="toastIcon" class="mt-0.5 shrink-0"></span>
@@ -195,9 +185,7 @@
       </button>
     </div>
 
-    <!-- 上傳區與拆帳規則設定區（列印時自動隱藏） -->
     <section id="uploadAndConfigSection" class="no-print grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- 檔案拖曳／點擊上傳卡片 -->
       <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between gap-2 mb-3">
           <div>
@@ -214,25 +202,22 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
           </svg>
           <p class="text-sm font-semibold text-slate-700">點擊選擇檔案，或將 Excel / CSV 拖曳至此</p>
-          <p class="text-xs text-slate-500 mt-1">自動解析單位名稱、對帳區間、千分位數值與貨號格式</p>
+          <p class="text-xs text-slate-500 mt-1">自動解析單位名稱、對帳區間、千分位數值與貨號前 3 碼</p>
           <input id="fileInput" type="file" accept=".xls,.xlsx,.csv" multiple class="hidden" />
         </label>
 
-        <!-- 自動排除合計列與原表核對摘要 -->
         <div id="footerCheckSummary" class="mt-3 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200/80 text-xs text-emerald-900 flex flex-wrap items-center justify-between gap-2">
           <span>已自動排除合計列：<strong id="excludedCountText" class="tabular-nums">1</strong> 列</span>
           <span id="footerCompareText" class="tabular-nums font-medium">明細加總：15 件 / $2,920 ｜ 原表合計：15 件 / $2,920（核對相符）</span>
         </div>
       </div>
 
-      <!-- 拆帳比例、進位與稅別設定卡片 -->
       <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between space-y-4">
         <div>
           <h2 class="text-base font-bold text-navy">2. 全域拆帳比例與計算規則</h2>
-          <p class="text-xs text-slate-500 mt-0.5">各廠商個別比例將自動儲存於瀏覽器（localStorage），下次匯入自動套用</p>
+          <p class="text-xs text-slate-500 mt-0.5">各廠商與各貨號前 3 碼比例將自動儲存於瀏覽器（localStorage），下次匯入自動套用</p>
         </div>
 
-        <!-- 廠商分潤 vs 本單位留存（互補合計 100%） -->
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <div class="sm:col-span-4">
             <label for="globalVendorRate" class="block text-xs font-semibold text-slate-700 mb-1">廠商分潤比例 (%)</label>
@@ -257,7 +242,6 @@
           </div>
         </div>
 
-        <!-- 進位方式與稅別試算選項 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <div>
             <label for="roundingMode" class="block text-xs font-semibold text-slate-700 mb-1">金額進位方式</label>
@@ -280,7 +264,6 @@
       </div>
     </section>
 
-    <!-- 4 張關鍵數據 KPI 卡片 -->
     <section id="kpiSection" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="print-card bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
         <div class="flex items-center justify-between">
@@ -319,44 +302,22 @@
         </div>
         <div id="kpiVendorPayout" class="mt-2.5 text-2xl sm:text-3xl font-bold text-tealaccent tabular-nums">$1,956</div>
         <p id="kpiVendorTaxMeta" class="mt-1 text-xs text-slate-500 tabular-nums">依各廠商設定比例試算</p>
-    <!-- 區塊 A：廠商／貨號前3碼拆帳請款彙總表 -->
-    <section class="print-card bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <div>
-          <h2 id="summarySectionTitle" class="text-base font-bold text-navy">區塊 A｜廠商拆帳請款彙總表</h2>
-          <p id="summarySectionDesc" class="text-xs text-slate-500 mt-0.5">可直接修改單一廠商的拆帳比例（自動記憶），下方請款金額與明細表將即時連動重算</p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3">
-          <!-- 統計模式分段切換按鈕 -->
-          <div class="no-print inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/80" role="tablist" aria-label="拆帳統計模式">
-            <button id="tabModeVendor" type="button" role="tab" aria-selected="true" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-white text-navy shadow-sm">
-              依廠商統計
-            </button>
-            <button id="tabModePrefix" type="button" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-navy">
-              依貨號前 3 碼統計
-            </button>
-          </div>
-          <span class="text-xs text-slate-500 tabular-nums">金額單位：新台幣 (TWD)</span>
-        </div>
       </div>
 
-      <div class="print-table-wrap overflow-x-auto">
-        <table class="w-full text-sm text-left border-collapse">
-          <thead id="vendorSummaryHead" class="bg-slate-50 text-slate-600 text-xs font-semibold border-b border-slate-200">
-            <!-- 由 JavaScript 動態產生表頭（支援依廠商／依貨號前 3 碼與稅別欄位切換） -->
-          </thead>
-          <tbody id="vendorSummaryBody" class="divide-y divide-slate-100">
-            <!-- 由 JavaScript 動態填入彙總列 -->
-          </tbody>
-          <tfoot id="vendorSummaryFoot" class="bg-navy-soft/70 font-bold text-navy border-t-2 border-navy/20">
-            <!-- 由 JavaScript 動態填入總計列 -->
-          </tfoot>
-        </table>
+      <div class="print-card bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500">本單位留存總金額</span>
+          <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+            </svg>
+          </span>
+        </div>
+        <div id="kpiOrgKeep" class="mt-2.5 text-2xl sm:text-3xl font-bold text-navy tabular-nums">$964</div>
+        <p id="kpiOrgMeta" class="mt-1 text-xs text-slate-500 tabular-nums">銷售總額減去廠商請款額</p>
       </div>
     </section>
 
-    <!-- 檢視模式切換頁籤列（依廠商統計 / 依貨號前 3 碼統計 / 單一廠商請款單） -->
     <nav id="mainTabsBar" class="no-print bg-white rounded-2xl border border-slate-200/80 shadow-sm p-2 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
       <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="報表檢視模式">
         <button id="tabVendor" type="button" role="tab" aria-selected="true" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-navy text-white shadow-sm">
@@ -378,7 +339,6 @@
       </div>
     </nav>
 
-    <!-- 區塊 A：廠商拆帳請款彙總表 / 依貨號前 3 碼統計表 -->
     <section id="summaryCardSection" class="print-card bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
@@ -397,19 +357,15 @@
       <div class="print-table-wrap overflow-x-auto">
         <table class="w-full text-sm text-left border-collapse">
           <thead id="vendorSummaryHead" class="bg-slate-50 text-slate-600 text-xs font-semibold border-b border-slate-200">
-            <!-- 由 JavaScript 動態產生表頭（支援廠商統計／前 3 碼統計與稅別欄位切換） -->
           </thead>
           <tbody id="vendorSummaryBody" class="divide-y divide-slate-100">
-            <!-- 由 JavaScript 動態填入彙總列 -->
           </tbody>
           <tfoot id="vendorSummaryFoot" class="bg-navy-soft/70 font-bold text-navy border-t-2 border-navy/20">
-            <!-- 由 JavaScript 動態填入總計列 -->
           </tfoot>
         </table>
       </div>
     </section>
 
-    <!-- 區塊 B：當月商品銷售明細表 -->
     <section id="detailCardSection" class="print-card bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
@@ -417,7 +373,6 @@
           <p class="text-xs text-slate-500 mt-0.5">點擊欄位標題可排序；總庫存 ≤ 0 時以橘紅色標籤提醒補貨或盤點</p>
         </div>
 
-        <!-- 篩選與搜尋工具列（列印時自動隱藏） -->
         <div class="no-print flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
           <select id="filterVendor" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-tealaccent focus:border-tealaccent">
             <option value="">全部廠商</option>
@@ -452,7 +407,6 @@
             </tr>
           </thead>
           <tbody id="detailTableBody" class="divide-y divide-slate-100">
-            <!-- 由 JavaScript 動態填入明細列 -->
           </tbody>
         </table>
       </div>
@@ -462,9 +416,7 @@
       </div>
     </section>
 
-    <!-- 區塊 C：單一廠商專屬請款單（正式 A4 對帳請款單版面） -->
     <section id="vendorInvoiceSection" class="hidden space-y-4">
-      <!-- 請款單上方操作控制列（列印時自動隱藏） -->
       <div id="invoiceToolbar" class="no-print bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3">
           <div class="flex items-center gap-2">
@@ -496,9 +448,7 @@
         </div>
       </div>
 
-      <!-- 正式 A4 對帳請款單紙張容器 -->
       <article class="invoice-sheet rounded-2xl border border-slate-300 shadow-md p-6 sm:p-8 text-slate-900 space-y-5">
-        <!-- 抬頭與單號資訊欄 -->
         <div class="border-b-2 border-navy pb-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div class="space-y-1.5 flex-1">
             <input id="invOrgTitle" type="text" aria-label="開立單位抬頭" class="invoice-field-input w-full text-lg sm:text-xl font-bold text-navy border border-slate-200 rounded-lg px-2.5 py-1 bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-tealaccent" />
@@ -521,7 +471,6 @@
           </div>
         </div>
 
-        <!-- 請款廠商基本資料 -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs border border-slate-200 rounded-xl p-3.5 bg-slate-50/60">
           <div>
             <span class="block font-semibold text-slate-500 mb-1">請款廠商名稱</span>
@@ -537,44 +486,18 @@
           </div>
         </div>
 
-        <!-- 銷售與拆帳金額摘要框 -->
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
-          <div class="border border-slate-200 rounded-xl p-2.5 bg-white">
-            <div class="text-[11px] font-semibold text-slate-500">銷售總數量</div>
-            <div id="invSumQty" class="mt-1 text-base font-bold text-navy tabular-nums">0</div>
-          </div>
-          <div class="border border-slate-200 rounded-xl p-2.5 bg-white">
-            <div class="text-[11px] font-semibold text-slate-500">銷售總金額</div>
-            <div id="invSumSales" class="mt-1 text-base font-bold text-slate-900 tabular-nums">$0</div>
-          </div>
-          <div class="border border-slate-200 rounded-xl p-2.5 bg-white">
-            <div class="text-[11px] font-semibold text-slate-500">未稅請款金額</div>
-            <div id="invSumExTax" class="mt-1 text-base font-bold text-slate-800 tabular-nums">$0</div>
-          </div>
-          <div class="border border-slate-200 rounded-xl p-2.5 bg-white">
-            <div class="text-[11px] font-semibold text-slate-500">5% 營業稅參考</div>
-            <div id="invSumVat" class="mt-1 text-base font-bold text-slate-700 tabular-nums">$0</div>
-          </div>
-          <div class="col-span-2 sm:col-span-1 border-2 border-tealaccent rounded-xl p-2.5 bg-tealaccent-soft/60">
-            <div class="text-[11px] font-bold text-tealaccent">含稅請款總額</div>
-            <div id="invSumTotalPayout" class="mt-1 text-base font-extrabold text-tealaccent tabular-nums">$0</div>
-          </div>
-        </div>
-
-        <!-- 選用「依前 3 碼各自比例加總」時額外顯示前 3 碼小計表 -->
-        <div id="invPrefixSubtotalWrap" class="hidden space-y-1.5">
-          <h3 class="text-xs font-bold text-navy">貨號前 3 碼拆帳小計</h3>
-          <div class="border border-slate-200 rounded-xl overflow-hidden">
+        <div id="invPrefixSubtotalBox" class="hidden space-y-2">
+          <div class="text-xs font-bold text-navy">貨號前 3 碼拆帳小計明細</div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-xs text-left border-collapse">
-              <thead class="bg-slate-100 text-slate-600 font-semibold border-b border-slate-200">
+              <thead class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
                 <tr>
                   <th class="px-3 py-2">貨號前 3 碼</th>
-                  <th class="px-3 py-2">群組備註</th>
                   <th class="px-3 py-2 text-right">品項數</th>
-                  <th class="px-3 py-2 text-right">數量</th>
+                  <th class="px-3 py-2 text-right">銷售數量</th>
                   <th class="px-3 py-2 text-right">銷售金額</th>
                   <th class="px-3 py-2 text-right">適用拆帳%</th>
-                  <th class="px-3 py-2 text-right">拆帳請款額</th>
+                  <th class="px-3 py-2 text-right">小計請款額</th>
                 </tr>
               </thead>
               <tbody id="invPrefixSubtotalBody" class="divide-y divide-slate-100"></tbody>
@@ -582,1879 +505,1771 @@
           </div>
         </div>
 
-        <!-- 該廠商專屬銷售明細表 -->
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold text-navy">當期商品銷售明細</h3>
-            <span id="invDetailCountLabel" class="text-[11px] text-slate-500 tabular-nums">共 0 項商品</span>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-navy">本期銷售與拆帳明細</span>
+            <span id="invItemCountBadge" class="text-slate-500 tabular-nums">共 0 筆品項</span>
           </div>
-          <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-xs text-left border-collapse">
-              <thead class="bg-slate-100 text-slate-600 font-semibold border-b border-slate-200">
+              <thead class="bg-navy-soft/80 text-navy font-semibold border-b border-slate-200">
                 <tr>
-                  <th class="px-3 py-2 whitespace-nowrap">貨號</th>
+                  <th class="px-3 py-2">管理貨號</th>
+                  <th class="px-3 py-2">前 3 碼</th>
                   <th class="px-3 py-2">品名</th>
-                  <th class="px-3 py-2 text-right whitespace-nowrap">單價</th>
-                  <th class="px-3 py-2 text-right whitespace-nowrap">數量</th>
-                  <th class="px-3 py-2 text-right whitespace-nowrap">折扣</th>
-                  <th class="px-3 py-2 text-right whitespace-nowrap">售價</th>
-                  <th class="px-3 py-2 text-right whitespace-nowrap">適用拆帳比例</th>
-                  <th class="px-3 py-2 text-right whitespace-nowrap">拆帳金額</th>
+                  <th class="px-3 py-2 text-right">單價</th>
+                  <th class="px-3 py-2 text-right">數量</th>
+                  <th class="px-3 py-2 text-right">售價</th>
+                  <th class="px-3 py-2 text-right">拆帳%</th>
+                  <th class="px-3 py-2 text-right">請款金額</th>
                 </tr>
               </thead>
               <tbody id="invDetailBody" class="divide-y divide-slate-100"></tbody>
-              <tfoot id="invDetailFoot" class="bg-slate-50 font-bold text-navy border-t border-slate-300"></tfoot>
             </table>
           </div>
         </div>
 
-        <!-- 匯款資訊欄與備註說明（依廠商各自記憶於 localStorage） -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-          <div class="border border-slate-200 rounded-xl p-3.5 space-y-2 bg-slate-50/50">
-            <div class="font-bold text-navy">指定匯款帳戶資訊（依廠商自動記憶）</div>
-            <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 pt-1">
+          <div class="md:col-span-6 border border-slate-200 rounded-xl p-3.5 bg-slate-50/50 space-y-2 text-xs">
+            <div class="font-bold text-navy border-b border-slate-200 pb-1.5">廠商匯款帳戶資訊（自動記憶）</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <label for="invBankName" class="block text-[11px] text-slate-500 mb-0.5">匯款銀行</label>
-                <input id="invBankName" type="text" placeholder="例：兆豐國際商業銀行" class="invoice-field-input w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs" />
+                <label for="invBankName" class="block font-semibold text-slate-500 mb-0.5">銀行名稱／分行</label>
+                <input id="invBankName" type="text" placeholder="例：臺灣銀行 板橋分行" class="invoice-field-input w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-800" />
               </div>
               <div>
-                <label for="invBankBranch" class="block text-[11px] text-slate-500 mb-0.5">分行名稱</label>
-                <input id="invBankBranch" type="text" placeholder="例：城中分行" class="invoice-field-input w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs" />
+                <label for="invBankCode" class="block font-semibold text-slate-500 mb-0.5">銀行代碼</label>
+                <input id="invBankCode" type="text" placeholder="例：004" class="invoice-field-input w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-800 tabular-nums" />
               </div>
-              <div class="col-span-2">
-                <label for="invAccountName" class="block text-[11px] text-slate-500 mb-0.5">戶名</label>
-                <input id="invAccountName" type="text" placeholder="請輸入帳戶戶名" class="invoice-field-input w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label for="invBankAccount" class="block font-semibold text-slate-500 mb-0.5">匯款帳號</label>
+                <input id="invBankAccount" type="text" placeholder="請輸入銀行帳號" class="invoice-field-input w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-mono text-slate-800 tabular-nums" />
               </div>
-              <div class="col-span-2">
-                <label for="invAccountNo" class="block text-[11px] text-slate-500 mb-0.5">匯款帳號</label>
-                <input id="invAccountNo" type="text" placeholder="請輸入銀行帳號" class="invoice-field-input w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs font-mono tabular-nums" />
+              <div>
+                <label for="invAccountHolder" class="block font-semibold text-slate-500 mb-0.5">帳戶戶名</label>
+                <input id="invAccountHolder" type="text" placeholder="請輸入戶名" class="invoice-field-input w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-800" />
               </div>
+            </div>
+            <div>
+              <label for="invRemarks" class="block font-semibold text-slate-500 mb-0.5">對帳備註／發票說明</label>
+              <textarea id="invRemarks" rows="2" placeholder="例：請開立三聯式發票抬頭為財團法人張榮發基金會..." class="invoice-field-input w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-800"></textarea>
             </div>
           </div>
 
-          <div class="border border-slate-200 rounded-xl p-3.5 flex flex-col bg-slate-50/50">
-            <label for="invNote" class="font-bold text-navy mb-2">備註說明</label>
-            <textarea id="invNote" rows="5" placeholder="可填寫發票開立抬頭統編、匯費負擔方式或對帳備註..." class="invoice-field-input flex-1 w-full rounded border border-slate-200 bg-white p-2 text-xs leading-relaxed"></textarea>
+          <div class="md:col-span-6 border border-slate-200 rounded-xl p-3.5 bg-white flex flex-col justify-between text-xs">
+            <div class="space-y-2">
+              <div class="font-bold text-navy border-b border-slate-200 pb-1.5">請款金額彙總</div>
+              <div class="flex items-center justify-between py-1 border-b border-slate-100">
+                <span class="text-slate-600">銷售總數量</span>
+                <span id="invTotalQty" class="font-bold text-slate-900 tabular-nums">0</span>
+              </div>
+              <div class="flex items-center justify-between py-1 border-b border-slate-100">
+                <span class="text-slate-600">銷售總金額（含稅／售價合計）</span>
+                <span id="invTotalSales" class="font-bold text-slate-900 tabular-nums">$0</span>
+              </div>
+              <div id="invVatRow" class="hidden flex items-center justify-between py-1 border-b border-slate-100 text-slate-600">
+                <span>請款額稅前參考 / 5% 營業稅參考</span>
+                <span id="invTaxBreakdown" class="font-semibold tabular-nums">$0 / $0</span>
+              </div>
+              <div class="flex items-center justify-between py-1 border-b border-slate-100 text-slate-600">
+                <span>本單位留存金額參考</span>
+                <span id="invOrgKeep" class="font-semibold tabular-nums">$0</span>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t-2 border-tealaccent flex items-baseline justify-between bg-tealaccent-soft/60 rounded-xl px-3.5 py-2.5">
+              <span class="text-sm font-extrabold text-tealaccent">本期應付廠商請款總額</span>
+              <span id="invTotalPayout" class="text-xl font-extrabold text-tealaccent tabular-nums">$0</span>
+            </div>
           </div>
         </div>
 
-        <!-- 底部四欄正式簽核欄 -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-8 text-xs text-slate-700">
-          <div class="border-t border-slate-500 pt-2">製表人：</div>
-          <div class="border-t border-slate-500 pt-2">單位主管：</div>
-          <div class="border-t border-slate-500 pt-2">會計審核：</div>
-          <div class="border-t border-slate-500 pt-2">廠商確認簽章：</div>
+        <div class="pt-4 border-t border-slate-200 grid grid-cols-3 gap-4 text-xs text-slate-600">
+          <div class="space-y-6">
+            <div class="font-semibold">製表／經辦人員：</div>
+            <div class="border-b border-slate-400 w-36"></div>
+          </div>
+          <div class="space-y-6">
+            <div class="font-semibold">財務／會計審核：</div>
+            <div class="border-b border-slate-400 w-36"></div>
+          </div>
+          <div class="space-y-6">
+            <div class="font-semibold">單位主管核准：</div>
+            <div class="border-b border-slate-400 w-36"></div>
+          </div>
         </div>
       </article>
     </section>
 
-    <!-- 一般總表列印專用簽核欄 -->
-    <section id="generalPrintSignoff" class="hidden print:grid grid-cols-3 gap-8 pt-8 text-xs text-slate-700">
-      <div class="border-t border-slate-400 pt-2">製表人員簽章：</div>
-      <div class="border-t border-slate-400 pt-2">會計覆核簽章：</div>
-      <div class="border-t border-slate-400 pt-2">單位主管核准：</div>
+    <section id="generalPrintSignoff" class="hidden print:block pt-4 border-t border-slate-300 text-xs text-slate-600">
+      <div class="grid grid-cols-3 gap-6">
+        <div class="space-y-6">
+          <div class="font-semibold">製表人員：</div>
+          <div class="border-b border-slate-400 w-36"></div>
+        </div>
+        <div class="space-y-6">
+          <div class="font-semibold">財務審核：</div>
+          <div class="border-b border-slate-400 w-36"></div>
+        </div>
+        <div class="space-y-6">
+          <div class="font-semibold">主管核章：</div>
+          <div class="border-b border-slate-400 w-36"></div>
+        </div>
+      </div>
     </section>
   </main>
 
   <script>
-    /**
-     * 商品銷售統計與廠商拆帳請款系統
-     * 支援 SheetJS 解析 POS 匯出之《商品銷售統計表(明細)》(.xls / .xlsx / .csv)
-     * 並提供個別廠商拆帳比例記憶（localStorage）、合計核對、Excel 匯出與列印排版。
-     */
+    (function () {
+      'use strict';
 
-    const STORAGE_KEY_VENDOR_RATES = 'pos_split_vendor_rates_v1';
-    const STORAGE_KEY_PREFIX3_RATES = 'pos_split_prefix3_rates_v1';
-    const STORAGE_KEY_PREFIX3_NOTES = 'pos_split_prefix3_notes_v1';
-    const STORAGE_KEY_VENDOR_PROFILES = 'pos_split_vendor_invoice_profiles_v1';
-    const STORAGE_KEY_SETTINGS = 'pos_split_global_settings_v1';
-    const UNCLASSIFIED_PREFIX = '未分類 / 不足3碼';
+      const STORAGE_KEYS = {
+        vendorRates: 'emmsell_vendor_rates_v1',
+        prefixRates: 'emmsell_prefix3_rates_v1',
+        vendorProfiles: 'emmsell_vendor_profiles_v1',
+        prefs: 'emmsell_prefs_v1',
+      };
 
-    // 內建實例資料（完全對應上傳檔案之 5 筆明細與原表合計列）
-    const SAMPLE_DATA = {
-      meta: {
+      const UNCLASSIFIED_PREFIX = '未分類';
+
+      const SAMPLE_RAW_ROWS = [
+        [' ', ' ', ' ', ' ', ' ', '財團法人張榮發基金會', '', '', '', '', '', '', '', '', '', ''],
+        [' ', ' ', ' ', ' ', ' ', '商品銷售統計表(明細)', '', '', '', '', '', '', '', '', '', ''],
+        ['對帳區間', '2026-10-27 ~ ', '2026-11-24', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', '製作日期', '2026-12-12'],
+        ['分類', '廠商', '管理貨號', '品名', '單價', '數量', '折扣', '售價', '成本', '毛利', '毛利率', '總庫存', '存貨1', '交期1', '存貨2', '交期2'],
+        [' ', '向伯', 20302757, '16吋小帆船', 180, 10, 0, '1,800', '1,200', 600, 0.33, 75, 93, '', 0, ' '],
+        [' ', '向伯', 20304249, 'DIY寵物投籃遊戲機', 250, 1, 0, 250, 166.59, 83.41, 0.33, -2, '', ' ', 0, ' '],
+        [' ', '向伯', 20304270, 'DIY昆蟲', 220, 1, 0, 220, 146.76, 73.24, 0.33, 10, 12, '', 0, ' '],
+        [' ', '向伯', 20302795, 'DIY棒球遊戲機', 250, 1, 0, 250, 166.81, 83.19, 0.33, 2, 3, '', 0, ' '],
+        [' ', '向伯', 20304126, 'DIY舢舨船', 200, 2, 0, 400, 266.26, 133.74, 0.33, 18, 20, '', 0, ' '],
+        [' ', ' ', ' ', ' ', 0, 15, 0, '2,920', 1946.42, 974, 0.33, ' ', ' ', ' ', ' ', ' '],
+      ];
+
+      function loadJsonStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : fallback;
+        } catch (_err) {
+          return fallback;
+        }
+      }
+
+      function saveJsonStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (_err) {
+          // 忽略儲存空間限制錯誤
+        }
+      }
+
+      const state = {
         orgName: '財團法人張榮發基金會',
         reportTitle: '商品銷售統計表(明細)',
         period: '2026-10-27 ~ 2026-11-24',
         createdDate: '2026-12-12',
         sourceLabel: '內建範例報表（1 份）',
-        excludedFooterRows: 1,
-        originalFooterQty: 15,
-        originalFooterSales: 2920,
-      },
-      items: [
-        { vendor: '向伯', sku: '20302757', name: '16吋小帆船', unitPrice: 180, qty: 10, discount: 0, sales: 1800, cost: 1200, profit: 600, margin: 0.33, stock: 75 },
-        { vendor: '向伯', sku: '20304249', name: 'DIY寵物投籃遊戲機', unitPrice: 250, qty: 1, discount: 0, sales: 250, cost: 166.59, profit: 83.41, margin: 0.33, stock: -2 },
-        { vendor: '向伯', sku: '20304270', name: 'DIY昆蟲', unitPrice: 220, qty: 1, discount: 0, sales: 220, cost: 146.76, profit: 73.24, margin: 0.33, stock: 10 },
-        { vendor: '向伯', sku: '20302795', name: 'DIY棒球遊戲機', unitPrice: 250, qty: 1, discount: 0, sales: 250, cost: 166.81, profit: 83.19, margin: 0.33, stock: 2 },
-        { vendor: '向伯', sku: '20304126', name: 'DIY舢舨船', unitPrice: 200, qty: 2, discount: 0, sales: 400, cost: 266.26, profit: 133.74, margin: 0.33, stock: 18 },
-      ],
-    };
+        items: [],
+        excludedFooterRows: [],
+        footerReportedQty: null,
+        footerReportedSales: null,
+        footerReportedCost: null,
+        globalRate: 67,
+        roundingMode: 'round',
+        taxMode: 'direct',
+        activeTab: 'vendor',
+        selectedInvoiceVendor: '',
+        invoiceCalcBasis: 'vendor',
+        filterVendor: '',
+        filterPrefix3: '',
+        searchKeyword: '',
+        sortKey: 'sku',
+        sortDir: 'asc',
+        vendorRates: loadJsonStorage(STORAGE_KEYS.vendorRates, {}),
+        prefixRates: loadJsonStorage(STORAGE_KEYS.prefixRates, {}),
+        vendorProfiles: loadJsonStorage(STORAGE_KEYS.vendorProfiles, {}),
+      };
 
-    // 系統執行狀態
-    const state = {
-      meta: structuredClone(SAMPLE_DATA.meta),
-      items: structuredClone(SAMPLE_DATA.items),
-      activeTab: 'vendor',       // 'vendor' | 'prefix3' | 'invoice'
-      globalVendorRate: 67,
-      roundingMode: 'round',     // 'round' | 'floor' | 'ceil' | 'dec2'
-      taxMode: 'direct',         // 'direct' | 'vat5'
-      vendorRates: {},           // { [vendorName]: number }
-      prefix3Rates: {},          // { [prefix3]: number }
-      prefix3Notes: {},          // { [prefix3]: string }
-      vendorProfiles: {},        // { [vendorName]: { orgTitle, docNo, period, createdDate, taxId, contact, bankName, bankBranch, accountName, accountNo, note, calcBasis } }
-      selectedInvoiceVendor: '向伯',
-      filterVendor: '',
-      filterPrefix3: '',
-      searchKeyword: '',
-      sortKey: 'sales',
-      sortDir: 'desc',
-    };
+      (function initPrefs() {
+        const prefs = loadJsonStorage(STORAGE_KEYS.prefs, {});
+        if (typeof prefs.globalRate === 'number' && Number.isFinite(prefs.globalRate)) {
+          state.globalRate = clampRate(prefs.globalRate);
+        }
+        if (['round', 'floor', 'ceil', 'dec2'].includes(prefs.roundingMode)) {
+          state.roundingMode = prefs.roundingMode;
+        }
+        if (['direct', 'vat5'].includes(prefs.taxMode)) {
+          state.taxMode = prefs.taxMode;
+        }
+        if (['vendor', 'prefix3'].includes(prefs.invoiceCalcBasis)) {
+          state.invoiceCalcBasis = prefs.invoiceCalcBasis;
+        }
+      })();
 
-    /**
-     * 取得管理貨號前 3 碼正規化群組標籤（不足 3 碼或空白歸為「未分類 / 不足3碼」）
-     */
-    function getSkuPrefix3(rawSku) {
-      const normalized = normalizeSku(rawSku).replace(/\s+/g, '');
-      if (normalized.length < 3) {
+      function clampRate(val) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return 0;
+        return Math.min(100, Math.max(0, Math.round(n * 100) / 100));
+      }
+
+      function parseNumber(val) {
+        if (typeof val === 'number') {
+          return Number.isFinite(val) ? val : 0;
+        }
+        if (val === null || val === undefined) return 0;
+        const s = String(val).replace(/,/g, '').replace(/\$/g, '').replace(/%/g, '').trim();
+        if (!s || s === '-') return 0;
+        const n = Number(s);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function normalizeSku(val) {
+        if (val === null || val === undefined) return '';
+        if (typeof val === 'number') {
+          if (!Number.isFinite(val)) return '';
+          return Number.isInteger(val) ? String(val) : String(val).trim();
+        }
+        let s = String(val).trim();
+        if (!s) return '';
+        if (/^\d+\.0+$/.test(s)) {
+          s = s.replace(/\.0+$/, '');
+        }
+        return s;
+      }
+
+      function getSkuPrefix3(sku) {
+        const cleaned = normalizeSku(sku).replace(/\s+/g, '');
+        if (!cleaned) return UNCLASSIFIED_PREFIX;
+        const alnum = cleaned.replace(/[^A-Za-z0-9\u4e00-\u9fff]/g, '');
+        if (alnum.length >= 3) {
+          return alnum.slice(0, 3).toUpperCase();
+        }
         return UNCLASSIFIED_PREFIX;
       }
-      return normalized.slice(0, 3);
-    }
 
-    /**
-     * 從 localStorage 讀取儲存的拆帳比例、前 3 碼設定與各廠商請款單資料
-     */
-    function loadSavedPreferences() {
-      try {
-        const savedRates = localStorage.getItem(STORAGE_KEY_VENDOR_RATES);
-        if (savedRates) {
-          const parsed = JSON.parse(savedRates);
-          if (parsed && typeof parsed === 'object') {
-            state.vendorRates = parsed;
-          }
-        }
-        const savedPrefixRates = localStorage.getItem(STORAGE_KEY_PREFIX3_RATES);
-        if (savedPrefixRates) {
-          const parsed = JSON.parse(savedPrefixRates);
-          if (parsed && typeof parsed === 'object') {
-            state.prefix3Rates = parsed;
-          }
-        }
-        const savedPrefixNotes = localStorage.getItem(STORAGE_KEY_PREFIX3_NOTES);
-        if (savedPrefixNotes) {
-          const parsed = JSON.parse(savedPrefixNotes);
-          if (parsed && typeof parsed === 'object') {
-            state.prefix3Notes = parsed;
-          }
-        }
-        const savedProfiles = localStorage.getItem(STORAGE_KEY_VENDOR_PROFILES);
-        if (savedProfiles) {
-          const parsed = JSON.parse(savedProfiles);
-          if (parsed && typeof parsed === 'object') {
-            state.vendorProfiles = parsed;
-          }
-        }
-        const savedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
-        if (savedSettings) {
-          const s = JSON.parse(savedSettings);
-          if (typeof s.globalVendorRate === 'number' && !Number.isNaN(s.globalVendorRate)) {
-            state.globalVendorRate = clampRate(s.globalVendorRate);
-          }
-          if (['round', 'floor', 'ceil', 'dec2'].includes(s.roundingMode)) {
-            state.roundingMode = s.roundingMode;
-          }
-          if (['direct', 'vat5'].includes(s.taxMode)) {
-            state.taxMode = s.taxMode;
-          }
-        }
-      } catch (err) {
-        console.warn('讀取 localStorage 設定失敗：', err);
-      }
-    }
-
-    /**
-     * 將各廠商比例、前 3 碼比例／備註、請款單匯款資料與全域設定寫入 localStorage
-     */
-    function savePreferences() {
-      try {
-        localStorage.setItem(STORAGE_KEY_VENDOR_RATES, JSON.stringify(state.vendorRates));
-        localStorage.setItem(STORAGE_KEY_PREFIX3_RATES, JSON.stringify(state.prefix3Rates));
-        localStorage.setItem(STORAGE_KEY_PREFIX3_NOTES, JSON.stringify(state.prefix3Notes));
-        localStorage.setItem(STORAGE_KEY_VENDOR_PROFILES, JSON.stringify(state.vendorProfiles));
-        localStorage.setItem(
-          STORAGE_KEY_SETTINGS,
-          JSON.stringify({
-            globalVendorRate: state.globalVendorRate,
-            roundingMode: state.roundingMode,
-            taxMode: state.taxMode,
-          })
-        );
-      } catch (err) {
-        console.warn('寫入 localStorage 設定失敗：', err);
-      }
-    }
-
-    /**
-     * 取得指定貨號前 3 碼目前的拆帳比例（若無個別設定則回退至全域比例）
-     */
-    function getPrefix3Rate(prefix3) {
-      if (Object.prototype.hasOwnProperty.call(state.prefix3Rates, prefix3)) {
-        const r = Number(state.prefix3Rates[prefix3]);
-        if (Number.isFinite(r)) return clampRate(r);
-      }
-      return state.globalVendorRate;
-    }
-
-    /**
-     * 依使用者選擇的進位方式處理金額
-     */
-    function applyRounding(amount) {
-      if (!Number.isFinite(amount)) return 0;
-      if (state.roundingMode === 'floor') {
-        return Math.floor(amount + 1e-9);
-      }
-      if (state.roundingMode === 'ceil') {
-        return Math.ceil(amount - 1e-9);
-      }
-      if (state.roundingMode === 'dec2') {
-        return Math.round((amount + Number.EPSILON) * 100) / 100;
-      }
-      return Math.round(amount + Number.EPSILON);
-    }
-
-    /**
-     * 清理數值字串（支援千分位逗號、空白、貨幣符號與純數值混用）
-     */
-    function parseCleanNumber(raw) {
-      if (raw === null || raw === undefined || raw === '') return 0;
-      if (typeof raw === 'number') {
-        return Number.isFinite(raw) ? raw : 0;
-      }
-      const cleaned = String(raw)
-        .replace(/,/g, '')
-        .replace(/[$￥NT\s]/gi, '')
-        .trim();
-      if (!cleaned) return 0;
-      const parsed = Number(cleaned);
-      return Number.isFinite(parsed) ? parsed : 0;
-    }
-
-    /**
-     * 清理管理貨號：若為浮點數（如 20302757.0）自動去除 .0 轉為整數字串
-     */
-    function normalizeSku(raw) {
-      if (raw === null || raw === undefined) return '';
-      if (typeof raw === 'number' && Number.isFinite(raw)) {
-        return Number.isInteger(raw) ? String(raw) : String(raw).replace(/\.0+$/, '');
-      }
-      const str = String(raw).trim();
-      if (/^\d+\.0+$/.test(str)) {
-        return str.replace(/\.0+$/, '');
-      }
-      return str;
-    }
-
-    /**
-     * 格式化金額顯示
-     */
-    function formatMoney(val, forceDecimals = null) {
-      const decimals = forceDecimals !== null ? forceDecimals : state.roundingMode === 'dec2' ? 2 : 0;
-      return Number(val || 0).toLocaleString('zh-TW', {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals,
-      });
-    }
-
-    /**
-     * 格式化數量或一般數值
-     */
-    function formatNumber(val) {
-      if (!Number.isFinite(val)) return '0';
-      const isInt = Math.abs(val - Math.round(val)) < 1e-6;
-      return val.toLocaleString('zh-TW', {
-        minimumFractionDigits: isInt ? 0 : 2,
-        maximumFractionDigits: 2,
-      });
-    }
-
-    /**
-     * HTML 字串跳脫防呆
-     */
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    /**
-     * 顯示上方訊息提示條（取代 alert）
-     */
-    function showToast(message, type = 'info') {
-      const banner = document.getElementById('toastBanner');
-      const icon = document.getElementById('toastIcon');
-      const text = document.getElementById('toastMessage');
-
-      banner.classList.remove(
-        'hidden',
-        'bg-emerald-50', 'border-emerald-200', 'text-emerald-900',
-        'bg-amber-50', 'border-amber-200', 'text-amber-900',
-        'bg-rose-50', 'border-rose-200', 'text-rose-900',
-        'bg-blue-50', 'border-blue-200', 'text-blue-900'
-      );
-
-      if (type === 'success') {
-        banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
-        icon.innerHTML = '✅';
-      } else if (type === 'warning') {
-        banner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
-        icon.innerHTML = '⚠️';
-      } else if (type === 'error') {
-        banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
-        icon.innerHTML = '❌';
-      } else {
-        banner.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-900');
-        icon.innerHTML = 'ℹ️';
-      }
-
-      text.textContent = message;
-    }
-
-    /**
-     * 解析單一工作表的二維陣列，自動尋找表頭列、擷取上方中繼資訊並過濾合計列
-     */
-    function parseWorksheetRows(rows, fallbackFileName) {
-      // 1. 自動偵測表頭列：同時包含「廠商」、「品名」、「數量」、「售價」
-      let headerRowIdx = -1;
-      for (let i = 0; i < rows.length; i++) {
-        const row = rows[i] || [];
-        const joined = row.map((c) => String(c ?? '').replace(/\s+/g, '')).join('|');
-        if (
-          joined.includes('廠商') &&
-          joined.includes('品名') &&
-          joined.includes('數量') &&
-          joined.includes('售價')
-        ) {
-          headerRowIdx = i;
-          break;
+      function applyRounding(num) {
+        const n = Number(num);
+        if (!Number.isFinite(n)) return 0;
+        switch (state.roundingMode) {
+          case 'floor':
+            return Math.floor(n + 1e-9);
+          case 'ceil':
+            return Math.ceil(n - 1e-9);
+          case 'dec2':
+            return Math.round((n + Number.EPSILON) * 100) / 100;
+          case 'round':
+          default:
+            return Math.round(n + Number.EPSILON);
         }
       }
 
-      if (headerRowIdx === -1) {
-        throw new Error(`檔案「${fallbackFileName}」找不到包含「廠商、品名、數量、售價」的表頭列。`);
-      }
-
-      // 2. 擷取表頭上方的單位名稱、報表標題、對帳區間、製作日期
-      let orgName = '';
-      let reportTitle = '';
-      let period = '';
-      let createdDate = '';
-
-      for (let r = 0; r < headerRowIdx; r++) {
-        const row = (rows[r] || []).map((c) => String(c ?? '').trim());
-        const nonEmpty = row.filter(Boolean);
-        if (!nonEmpty.length) continue;
-
-        for (let c = 0; c < row.length; c++) {
-          const cell = row[c];
-          if (!cell) continue;
-
-          // 擷取對帳區間（支援同一格或相鄰儲存格合併，如 '2026-10-27 ~ ' 與 '2026-11-24'）
-          if (cell.includes('對帳區間') || cell.includes('統計區間') || cell.includes('查詢區間')) {
-            const afterLabel = cell.replace(/.*(對帳區間|統計區間|查詢區間)[:：\s]*/, '').trim();
-            const trailingCells = row.slice(c + 1).filter(Boolean);
-            const combined = [afterLabel, ...trailingCells]
-              .join(' ')
-              .replace(/\s*~\s*/g, ' ~ ')
-              .trim();
-            if (combined && !period) {
-              period = combined;
-            }
-          } else if (!period && /\d{4}[-/]\d{2}[-/]\d{2}\s*~/.test(cell)) {
-            const nextCell = row.slice(c + 1).find((x) => /\d{4}[-/]\d{2}[-/]\d{2}/.test(x)) || '';
-            period = `${cell} ${nextCell}`.replace(/\s*~\s*/g, ' ~ ').trim();
-          }
-
-          // 擷取製作日期 / 製表日期
-          if (cell.includes('製作日期') || cell.includes('製表日期') || cell.includes('列印日期')) {
-            const afterLabel = cell.replace(/.*(製作日期|製表日期|列印日期)[:：\s]*/, '').trim();
-            const nextCell = row.slice(c + 1).find(Boolean) || '';
-            const dateStr = (afterLabel || nextCell).trim();
-            if (dateStr && !createdDate) {
-              createdDate = dateStr;
-            }
-          }
-
-          // 擷取報表標題
-          if (!reportTitle && cell.includes('商品銷售統計表')) {
-            reportTitle = cell;
-          }
-        }
-
-        // 第一個非日期／非標題的抬頭通常為單位名稱
-        if (
-          !orgName &&
-          nonEmpty[0] &&
-          !nonEmpty[0].includes('商品銷售統計表') &&
-          !nonEmpty[0].includes('對帳區間') &&
-          !nonEmpty[0].includes('製作日期')
-        ) {
-          orgName = nonEmpty[0];
-        }
-      }
-
-      // 3. 建立欄位索引映射
-      const headers = (rows[headerRowIdx] || []).map((c) => String(c ?? '').replace(/\s+/g, ''));
-      const findCol = (keywords) =>
-        headers.findIndex((h) => keywords.some((kw) => h.includes(kw)));
-
-      const colVendor = findCol(['廠商']);
-      const colSku = findCol(['管理貨號', '貨號', '條碼', '編號']);
-      const colName = findCol(['品名', '商品名稱']);
-      const colUnitPrice = findCol(['單價', '定價']);
-      const colQty = findCol(['數量']);
-      const colDiscount = findCol(['折扣']);
-      const colSales = findCol(['售價', '金額', '小計']);
-      const colCost = findCol(['成本']);
-      const colProfit = findCol(['毛利額', '毛利']);
-      const colMargin = findCol(['毛利率']);
-      const colStock = findCol(['總庫存', '庫存']);
-
-      // 4. 逐列解析商品明細並自動過濾合計列
-      const items = [];
-      let excludedFooterRows = 0;
-      let originalFooterQty = null;
-      let originalFooterSales = null;
-
-      for (let r = headerRowIdx + 1; r < rows.length; r++) {
-        const row = rows[r] || [];
-        const hasAnyContent = row.some((c) => String(c ?? '').trim() !== '');
-        if (!hasAnyContent) continue;
-
-        const vendor = String(colVendor >= 0 ? row[colVendor] ?? '' : '').trim();
-        const sku = normalizeSku(colSku >= 0 ? row[colSku] : '');
-        const name = String(colName >= 0 ? row[colName] ?? '' : '').trim();
-        const unitPrice = parseCleanNumber(colUnitPrice >= 0 ? row[colUnitPrice] : 0);
-        const qty = parseCleanNumber(colQty >= 0 ? row[colQty] : 0);
-        const discount = parseCleanNumber(colDiscount >= 0 ? row[colDiscount] : 0);
-        const sales = parseCleanNumber(colSales >= 0 ? row[colSales] : 0);
-        const cost = parseCleanNumber(colCost >= 0 ? row[colCost] : 0);
-        const profit = parseCleanNumber(colProfit >= 0 ? row[colProfit] : 0);
-        const margin = parseCleanNumber(colMargin >= 0 ? row[colMargin] : 0);
-        const stock = parseCleanNumber(colStock >= 0 ? row[colStock] : 0);
-
-        const isBlankVendorAndNameWithZeroPrice = !vendor && !name && unitPrice === 0;
-        const isSummaryKeyword =
-          /^(合計|總計|小計|總額)$/.test(name) ||
-          /^(合計|總計|小計)$/.test(vendor) ||
-          name.includes('合計') ||
-          name.includes('總計');
-
-        if (isBlankVendorAndNameWithZeroPrice || isSummaryKeyword) {
-          excludedFooterRows += 1;
-          if (qty !== 0 || sales !== 0) {
-            originalFooterQty = (originalFooterQty ?? 0) + qty;
-            originalFooterSales = (originalFooterSales ?? 0) + sales;
-          }
-          continue;
-        }
-
-        items.push({
-          vendor: vendor || '未分類廠商',
-          sku,
-          name: name || '(未命名商品)',
-          unitPrice,
-          qty,
-          discount,
-          sales,
-          cost,
-          profit,
-          margin,
-          stock,
+      function formatCurrency(num, showSign = false) {
+        const n = Number(num);
+        if (!Number.isFinite(n)) return '$0';
+        const isDec2 = state.roundingMode === 'dec2';
+        const absVal = Math.abs(n);
+        const formatted = absVal.toLocaleString('zh-TW', {
+          minimumFractionDigits: isDec2 && Math.round(absVal * 100) % 100 !== 0 ? 2 : (isDec2 ? 2 : 0),
+          maximumFractionDigits: isDec2 ? 2 : 0,
         });
+        const prefix = n < 0 ? '-' : (showSign && n > 0 ? '+' : '');
+        return `${prefix}$${formatted}`;
       }
 
-      return {
-        meta: {
-          orgName: orgName || '',
-          reportTitle: reportTitle || '商品銷售統計表(明細)',
-          period: period || '',
-          createdDate: createdDate || '',
-          excludedFooterRows,
-          originalFooterQty,
-          originalFooterSales,
-        },
-        items,
-      };
-    }
+      function formatQty(num) {
+        const n = Number(num);
+        if (!Number.isFinite(n)) return '0';
+        return Number.isInteger(n)
+          ? n.toLocaleString('zh-TW')
+          : n.toLocaleString('zh-TW', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+      }
 
-    /**
-     * 處理多檔上傳並合併統計
-     */
-    async function handleFilesUpload(fileList) {
-      const files = Array.from(fileList || []);
-      if (!files.length) return;
+      function formatRate(rate) {
+        const n = clampRate(rate);
+        return Number.isInteger(n) ? `${n}%` : `${n.toFixed(1)}%`;
+      }
 
-      try {
-        const mergedItems = [];
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getVendorRate(vendor) {
+        if (Object.prototype.hasOwnProperty.call(state.vendorRates, vendor)) {
+          return clampRate(state.vendorRates[vendor]);
+        }
+        return clampRate(state.globalRate);
+      }
+
+      function setVendorRate(vendor, rate) {
+        state.vendorRates[vendor] = clampRate(rate);
+        saveJsonStorage(STORAGE_KEYS.vendorRates, state.vendorRates);
+      }
+
+      function getPrefixRate(prefix3) {
+        if (Object.prototype.hasOwnProperty.call(state.prefixRates, prefix3)) {
+          return clampRate(state.prefixRates[prefix3]);
+        }
+        return clampRate(state.globalRate);
+      }
+
+      function setPrefixRate(prefix3, rate) {
+        state.prefixRates[prefix3] = clampRate(rate);
+        saveJsonStorage(STORAGE_KEYS.prefixRates, state.prefixRates);
+      }
+
+      function getVendorProfile(vendor) {
+        const p = state.vendorProfiles[vendor] || {};
+        return {
+          taxId: p.taxId || '',
+          contact: p.contact || '',
+          bankName: p.bankName || '',
+          bankCode: p.bankCode || '',
+          bankAccount: p.bankAccount || '',
+          accountHolder: p.accountHolder || '',
+          remarks: p.remarks || '',
+        };
+      }
+
+      function updateVendorProfileField(vendor, field, value) {
+        if (!vendor) return;
+        const current = getVendorProfile(vendor);
+        current[field] = value;
+        state.vendorProfiles[vendor] = current;
+        saveJsonStorage(STORAGE_KEYS.vendorProfiles, state.vendorProfiles);
+      }
+
+      function showToast(message, type = 'info') {
+        const banner = document.getElementById('toastBanner');
+        const iconEl = document.getElementById('toastIcon');
+        const msgEl = document.getElementById('toastMessage');
+        if (!banner || !iconEl || !msgEl) return;
+
+        banner.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-amber-50', 'border-amber-200', 'text-amber-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900', 'bg-blue-50', 'border-blue-200', 'text-blue-900');
+
+        if (type === 'success') {
+          banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+          iconEl.innerHTML = '<svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>';
+        } else if (type === 'warn') {
+          banner.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
+          iconEl.innerHTML = '<svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>';
+        } else if (type === 'error') {
+          banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+          iconEl.innerHTML = '<svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>';
+        } else {
+          banner.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-900');
+          iconEl.innerHTML = '<svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>';
+        }
+
+        msgEl.textContent = message;
+      }
+
+      function parseSheetRows(rows, fileName = '') {
+        if (!Array.isArray(rows) || rows.length === 0) {
+          return { items: [], meta: {}, excludedRows: [], reportedQty: null, reportedSales: null, reportedCost: null };
+        }
+
         let orgName = '';
         let reportTitle = '';
-        const periods = [];
+        let periodStart = '';
+        let periodEnd = '';
         let createdDate = '';
-        let excludedFooterRows = 0;
-        let hasFooterQty = false;
-        let hasFooterSales = false;
-        let sumFooterQty = 0;
-        let sumFooterSales = 0;
 
-        for (const file of files) {
-          const buffer = await file.arrayBuffer();
-          const workbook = XLSX.read(buffer, { type: 'array' });
-          const firstSheetName = workbook.SheetNames[0];
-          if (!firstSheetName) continue;
-          const sheet = workbook.Sheets[firstSheetName];
-          const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
-          const parsed = parseWorksheetRows(rows, file.name);
-
-          mergedItems.push(...parsed.items);
-          if (!orgName && parsed.meta.orgName) orgName = parsed.meta.orgName;
-          if (!reportTitle && parsed.meta.reportTitle) reportTitle = parsed.meta.reportTitle;
-          if (parsed.meta.period && !periods.includes(parsed.meta.period)) periods.push(parsed.meta.period);
-          if (!createdDate && parsed.meta.createdDate) createdDate = parsed.meta.createdDate;
-          excludedFooterRows += parsed.meta.excludedFooterRows;
-
-          if (parsed.meta.originalFooterQty !== null) {
-            hasFooterQty = true;
-            sumFooterQty += parsed.meta.originalFooterQty;
+        for (let r = 0; r < Math.min(8, rows.length); r++) {
+          const row = rows[r] || [];
+          const nonEmpty = row.map((c) => String(c ?? '').trim()).filter(Boolean);
+          if (!orgName && nonEmpty.some((t) => t.includes('基金會') || t.includes('公司') || t.includes('博物館'))) {
+            orgName = nonEmpty.find((t) => t.includes('基金會') || t.includes('公司') || t.includes('博物館')) || nonEmpty[0];
           }
-          if (parsed.meta.originalFooterSales !== null) {
-            hasFooterSales = true;
-            sumFooterSales += parsed.meta.originalFooterSales;
+          if (!reportTitle && nonEmpty.some((t) => t.includes('銷售統計表') || t.includes('明細'))) {
+            reportTitle = nonEmpty.find((t) => t.includes('銷售統計表') || t.includes('明細')) || '';
+          }
+
+          for (let c = 0; c < row.length; c++) {
+            const cellStr = String(row[c] ?? '').trim();
+            if (cellStr.includes('對帳區間')) {
+              const tail = row.slice(c + 1).map((x) => String(x ?? '').trim()).filter(Boolean);
+              if (tail.length >= 2) {
+                periodStart = tail[0].replace(/~$/, '').trim();
+                periodEnd = tail[1].replace(/^~/, '').trim();
+              } else if (tail.length === 1) {
+                const parts = tail[0].split('~').map((p) => p.trim()).filter(Boolean);
+                if (parts[0]) periodStart = parts[0];
+                if (parts[1]) periodEnd = parts[1];
+              }
+            }
+            if (cellStr.includes('製作日期')) {
+              const tail = row.slice(c + 1).map((x) => String(x ?? '').trim()).filter(Boolean);
+              if (tail.length >= 1) {
+                createdDate = tail[0];
+              }
+            }
           }
         }
 
-        if (!mergedItems.length) {
-          showToast('檔案已讀取，但未偵測到有效的商品銷售明細列。', 'warning');
+        let headerRowIdx = -1;
+        let colMap = {
+          category: -1,
+          vendor: -1,
+          sku: -1,
+          name: -1,
+          unitPrice: -1,
+          qty: -1,
+          discount: -1,
+          sales: -1,
+          cost: -1,
+          profit: -1,
+          stock: -1,
+        };
+
+        for (let r = 0; r < Math.min(20, rows.length); r++) {
+          const row = rows[r] || [];
+          const cells = row.map((c) => String(c ?? '').trim());
+          const hasVendor = cells.some((t) => t === '廠商' || t.includes('廠商'));
+          const hasSku = cells.some((t) => t === '管理貨號' || t === '貨號' || t.includes('貨號'));
+          const hasName = cells.some((t) => t === '品名' || t.includes('品名'));
+          const hasSales = cells.some((t) => t === '售價' || t.includes('售價') || t.includes('銷售金額'));
+
+          if (hasVendor && (hasSku || hasName) && hasSales) {
+            headerRowIdx = r;
+            cells.forEach((t, idx) => {
+              if (t === '分類') colMap.category = idx;
+              else if (t === '廠商' || (t.includes('廠商') && colMap.vendor === -1)) colMap.vendor = idx;
+              else if (t === '管理貨號' || t === '貨號' || (t.includes('貨號') && colMap.sku === -1)) colMap.sku = idx;
+              else if (t === '品名' || (t.includes('品名') && colMap.name === -1)) colMap.name = idx;
+              else if (t === '單價' || (t.includes('單價') && colMap.unitPrice === -1)) colMap.unitPrice = idx;
+              else if (t === '數量' || (t.includes('數量') && colMap.qty === -1)) colMap.qty = idx;
+              else if (t === '折扣' || (t.includes('折扣') && colMap.discount === -1)) colMap.discount = idx;
+              else if (t === '售價' || (t.includes('售價') && colMap.sales === -1)) colMap.sales = idx;
+              else if (t === '成本' || (t.includes('成本') && colMap.cost === -1)) colMap.cost = idx;
+              else if (t === '毛利' || (t.includes('毛利') && colMap.profit === -1)) colMap.profit = idx;
+              else if (t === '總庫存' || (t.includes('庫存') && colMap.stock === -1)) colMap.stock = idx;
+            });
+            break;
+          }
+        }
+
+        if (headerRowIdx === -1) {
+          colMap = {
+            category: 0,
+            vendor: 1,
+            sku: 2,
+            name: 3,
+            unitPrice: 4,
+            qty: 5,
+            discount: 6,
+            sales: 7,
+            cost: 8,
+            profit: 9,
+            stock: 11,
+          };
+          headerRowIdx = 3;
+        }
+
+        const parsedItems = [];
+        const excludedRows = [];
+        let reportedQty = null;
+        let reportedSales = null;
+        let reportedCost = null;
+
+        for (let r = headerRowIdx + 1; r < rows.length; r++) {
+          const row = rows[r] || [];
+          const nonEmptyCells = row.map((c) => String(c ?? '').trim()).filter(Boolean);
+          if (nonEmptyCells.length === 0) continue;
+
+          const vendorRaw = colMap.vendor >= 0 ? String(row[colMap.vendor] ?? '').trim() : '';
+          const skuRaw = colMap.sku >= 0 ? normalizeSku(row[colMap.sku]) : '';
+          const nameRaw = colMap.name >= 0 ? String(row[colMap.name] ?? '').trim() : '';
+          const unitPrice = colMap.unitPrice >= 0 ? parseNumber(row[colMap.unitPrice]) : 0;
+          const qty = colMap.qty >= 0 ? parseNumber(row[colMap.qty]) : 0;
+          const discount = colMap.discount >= 0 ? parseNumber(row[colMap.discount]) : 0;
+          const salesRawVal = colMap.sales >= 0 ? row[colMap.sales] : 0;
+          const sales = parseNumber(salesRawVal) !== 0 || String(salesRawVal ?? '').trim() !== ''
+            ? parseNumber(salesRawVal)
+            : unitPrice * qty;
+          const cost = colMap.cost >= 0 ? parseNumber(row[colMap.cost]) : 0;
+          const profit = colMap.profit >= 0 ? parseNumber(row[colMap.profit]) : (sales - cost);
+          const stock = colMap.stock >= 0 ? parseNumber(row[colMap.stock]) : 0;
+
+          const joinedLine = nonEmptyCells.join(' ');
+          const isTotalRow =
+            joinedLine.includes('合計') ||
+            joinedLine.includes('總計') ||
+            (!vendorRaw && !skuRaw && !nameRaw && (qty !== 0 || sales !== 0));
+
+          if (isTotalRow) {
+            excludedRows.push({ rowIndex: r + 1, qty, sales, cost });
+            reportedQty = (reportedQty || 0) + qty;
+            reportedSales = (reportedSales || 0) + sales;
+            reportedCost = (reportedCost || 0) + cost;
+            continue;
+          }
+
+          if (!vendorRaw && !skuRaw && !nameRaw) {
+            continue;
+          }
+
+          const vendorName = vendorRaw || '未指定廠商';
+          const itemName = nameRaw || skuRaw || '未命名商品';
+          const prefix3 = getSkuPrefix3(skuRaw);
+
+          parsedItems.push({
+            id: `${fileName || 'sheet'}-${r}-${skuRaw || itemName}`,
+            sourceFile: fileName,
+            category: colMap.category >= 0 ? String(row[colMap.category] ?? '').trim() : '',
+            vendor: vendorName,
+            sku: skuRaw || '—',
+            prefix3,
+            name: itemName,
+            unitPrice,
+            qty,
+            discount,
+            sales,
+            cost,
+            profit,
+            stock,
+          });
+        }
+
+        const periodText = periodStart && periodEnd
+          ? `${periodStart} ~ ${periodEnd}`
+          : (periodStart || periodEnd || '');
+
+        return {
+          items: parsedItems,
+          meta: {
+            orgName,
+            reportTitle,
+            period: periodText,
+            createdDate,
+          },
+          excludedRows,
+          reportedQty,
+          reportedSales,
+          reportedCost,
+        };
+      }
+
+      async function handleFilesUpload(fileList) {
+        const files = Array.from(fileList || []).filter((f) =>
+          /\.(xls|xlsx|csv)$/i.test(f.name)
+        );
+        if (!files.length) {
+          showToast('請選擇有效的 Excel（.xls / .xlsx）或 CSV（.csv）檔案。', 'warn');
           return;
         }
 
-        state.meta = {
-          orgName: orgName || '未標示單位',
-          reportTitle: reportTitle || '商品銷售統計表(明細)',
-          period: periods.length ? periods.join('、') : '未標示區間',
-          createdDate: createdDate || new Date().toISOString().slice(0, 10),
-          sourceLabel:
-            files.length === 1
-              ? `匯入檔案：${files[0].name}`
-              : `合併匯入 ${files.length} 份報表`,
-          excludedFooterRows,
-          originalFooterQty: hasFooterQty ? sumFooterQty : null,
-          originalFooterSales: hasFooterSales ? sumFooterSales : null,
-        };
-        state.items = mergedItems;
+        if (typeof XLSX === 'undefined') {
+          showToast('尚未載入 Excel 解析函式庫（SheetJS），請確認網路連線後重新整理頁面。', 'error');
+          return;
+        }
+
+        const allItems = [];
+        const allExcluded = [];
+        let totalReportedQty = 0;
+        let hasReportedQty = false;
+        let totalReportedSales = 0;
+        let hasReportedSales = false;
+        let totalReportedCost = 0;
+        let hasReportedCost = false;
+        let latestMeta = {};
+
+        for (const file of files) {
+          try {
+            const buffer = await file.arrayBuffer();
+            const workbook = XLSX.read(buffer, { type: 'array', raw: false });
+            const firstSheetName = workbook.SheetNames[0];
+            const sheet = workbook.Sheets[firstSheetName];
+            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+            const parsed = parseSheetRows(rows, file.name);
+
+            allItems.push(...parsed.items);
+            allExcluded.push(...parsed.excludedRows);
+            if (parsed.reportedQty !== null) {
+              totalReportedQty += parsed.reportedQty;
+              hasReportedQty = true;
+            }
+            if (parsed.reportedSales !== null) {
+              totalReportedSales += parsed.reportedSales;
+              hasReportedSales = true;
+            }
+            if (parsed.reportedCost !== null) {
+              totalReportedCost += parsed.reportedCost;
+              hasReportedCost = true;
+            }
+            latestMeta = {
+              orgName: parsed.meta.orgName || latestMeta.orgName || '',
+              reportTitle: parsed.meta.reportTitle || latestMeta.reportTitle || '',
+              period: parsed.meta.period || latestMeta.period || '',
+              createdDate: parsed.meta.createdDate || latestMeta.createdDate || '',
+            };
+          } catch (err) {
+            console.error('解析檔案失敗:', file.name, err);
+            showToast(`檔案「${file.name}」解析失敗，請確認格式是否完整。`, 'error');
+            return;
+          }
+        }
+
+        if (!allItems.length) {
+          showToast('檔案中未找到可統計的商品銷售明細列，請檢查表頭或資料內容。', 'warn');
+          return;
+        }
+
+        state.items = allItems;
+        state.excludedFooterRows = allExcluded;
+        state.footerReportedQty = hasReportedQty ? totalReportedQty : null;
+        state.footerReportedSales = hasReportedSales ? totalReportedSales : null;
+        state.footerReportedCost = hasReportedCost ? totalReportedCost : null;
+        if (latestMeta.orgName) state.orgName = latestMeta.orgName;
+        if (latestMeta.reportTitle) state.reportTitle = latestMeta.reportTitle;
+        if (latestMeta.period) state.period = latestMeta.period;
+        if (latestMeta.createdDate) state.createdDate = latestMeta.createdDate;
+        state.sourceLabel = files.length === 1
+          ? `上傳檔案：${files[0].name}`
+          : `合併上傳 ${files.length} 份檔案`;
+
         state.filterVendor = '';
         state.filterPrefix3 = '';
-        if (mergedItems.length && !mergedItems.some((x) => x.vendor === state.selectedInvoiceVendor)) {
-          state.selectedInvoiceVendor = mergedItems[0].vendor;
+        state.searchKeyword = '';
+        document.getElementById('filterVendor').value = '';
+        document.getElementById('filterPrefix3').value = '';
+        document.getElementById('searchKeyword').value = '';
+
+        const vendors = getUniqueVendors(state.items);
+        if (vendors.length > 0 && !vendors.includes(state.selectedInvoiceVendor)) {
+          state.selectedInvoiceVendor = vendors[0];
         }
 
         renderAll();
-        showToast(
-          `成功解析 ${files.length} 份報表，共載入 ${mergedItems.length} 筆商品明細（已自動排除 ${excludedFooterRows} 列合計列）。`,
-          'success'
-        );
-      } catch (err) {
-        console.error(err);
-        showToast(`解析失敗：${err.message || '請確認檔案格式是否為有效的 .xls / .xlsx / .csv 報表。'}`, 'error');
-      } finally {
-        document.getElementById('fileInput').value = '';
+        showToast(`已成功匯入 ${allItems.length} 筆銷售明細（共 ${vendors.length} 家廠商，已自動排除 ${allExcluded.length} 列合計列）。`, 'success');
       }
-    }
 
-    /**
-     * 計算廠商分組彙總資料與整體 KPI
-     */
-    function computeSummaryData() {
-      const vendorMap = new Map();
+      function loadSampleData() {
+        const parsed = parseSheetRows(SAMPLE_RAW_ROWS, '商品銷售統計表(明細)-20261212 (9).xls');
+        state.items = parsed.items;
+        state.excludedFooterRows = parsed.excludedRows;
+        state.footerReportedQty = parsed.reportedQty;
+        state.footerReportedSales = parsed.reportedSales;
+        state.footerReportedCost = parsed.reportedCost;
+        state.orgName = parsed.meta.orgName || '財團法人張榮發基金會';
+        state.reportTitle = parsed.meta.reportTitle || '商品銷售統計表(明細)';
+        state.period = parsed.meta.period || '2026-10-27 ~ 2026-11-24';
+        state.createdDate = parsed.meta.createdDate || '2026-12-12';
+        state.sourceLabel = '內建範例報表（1 份）';
+        state.filterVendor = '';
+        state.filterPrefix3 = '';
+        state.searchKeyword = '';
+        document.getElementById('filterVendor').value = '';
+        document.getElementById('filterPrefix3').value = '';
+        document.getElementById('searchKeyword').value = '';
 
-      for (const item of state.items) {
-        if (!vendorMap.has(item.vendor)) {
-          vendorMap.set(item.vendor, {
-            vendor: item.vendor,
-            skuCount: 0,
-            totalQty: 0,
-            totalSales: 0,
-            totalCost: 0,
-          });
+        const vendors = getUniqueVendors(state.items);
+        state.selectedInvoiceVendor = vendors[0] || '';
+        renderAll();
+        showToast('已載入內建範例報表（向伯・共 5 項商品・合計 15 件 / $2,920）。', 'info');
+      }
+
+      function getUniqueVendors(items) {
+        const set = new Set();
+        for (const it of items) {
+          if (it.vendor) set.add(it.vendor);
         }
-        const entry = vendorMap.get(item.vendor);
-        entry.skuCount += 1;
-        entry.totalQty += item.qty;
-        entry.totalSales += item.sales;
-        entry.totalCost += item.cost;
+        return Array.from(set).sort((a, b) => a.localeCompare(b, 'zh-Hant'));
       }
 
-      const vendorRows = Array.from(vendorMap.values()).map((entry) => {
-        const vendorRate = getVendorRate(entry.vendor);
-        const rawPayout = entry.totalSales * (vendorRate / 100);
-        const vendorPayout = applyRounding(rawPayout);
-        const orgRetained =
-          state.roundingMode === 'dec2'
-            ? Math.round((entry.totalSales - vendorPayout + Number.EPSILON) * 100) / 100
-            : Math.round((entry.totalSales - vendorPayout + Number.EPSILON) * 100) / 100;
+      function getUniquePrefixes(items) {
+        const set = new Set();
+        for (const it of items) {
+          set.add(it.prefix3 || UNCLASSIFIED_PREFIX);
+        }
+        return Array.from(set).sort((a, b) => {
+          if (a === UNCLASSIFIED_PREFIX) return 1;
+          if (b === UNCLASSIFIED_PREFIX) return -1;
+          return a.localeCompare(b, 'zh-Hant');
+        });
+      }
 
-        // 5% 營業稅參考試算（內含稅反推：未稅 = 含稅 / 1.05）
-        const payoutExTax = applyRounding(vendorPayout / 1.05);
-        const payoutVat =
-          Math.round((vendorPayout - payoutExTax + Number.EPSILON) * 100) / 100;
+      function computeVendorSummaries(items) {
+        const map = new Map();
+        for (const it of items) {
+          const v = it.vendor || '未指定廠商';
+          if (!map.has(v)) {
+            map.set(v, {
+              vendor: v,
+              skuSet: new Set(),
+              prefixSet: new Set(),
+              qty: 0,
+              sales: 0,
+              cost: 0,
+              profit: 0,
+            });
+          }
+          const entry = map.get(v);
+          entry.skuSet.add(it.sku);
+          entry.prefixSet.add(it.prefix3 || UNCLASSIFIED_PREFIX);
+          entry.qty += it.qty;
+          entry.sales += it.sales;
+          entry.cost += it.cost;
+          entry.profit += it.profit;
+        }
+
+        const list = Array.from(map.values()).map((entry) => {
+          const rate = getVendorRate(entry.vendor);
+          const rawPayout = entry.sales * (rate / 100);
+          const payout = applyRounding(rawPayout);
+          const orgKeep = entry.sales - payout;
+          const payoutExTax = state.taxMode === 'vat5' ? Math.round((payout / 1.05 + Number.EPSILON) * 100) / 100 : payout;
+          const payoutVat = state.taxMode === 'vat5' ? Math.round((payout - payoutExTax + Number.EPSILON) * 100) / 100 : 0;
+
+          return {
+            vendor: entry.vendor,
+            skuCount: entry.skuSet.size,
+            prefixes: Array.from(entry.prefixSet),
+            qty: entry.qty,
+            sales: entry.sales,
+            cost: entry.cost,
+            profit: entry.profit,
+            rate,
+            payout,
+            orgKeep,
+            payoutExTax,
+            payoutVat,
+          };
+        });
+
+        list.sort((a, b) => b.sales - a.sales || a.vendor.localeCompare(b.vendor, 'zh-Hant'));
+        return list;
+      }
+
+      function computePrefix3Summaries(items) {
+        const map = new Map();
+        for (const it of items) {
+          const p3 = it.prefix3 || UNCLASSIFIED_PREFIX;
+          if (!map.has(p3)) {
+            map.set(p3, {
+              prefix3: p3,
+              skuSet: new Set(),
+              vendorSet: new Set(),
+              sampleNames: [],
+              qty: 0,
+              sales: 0,
+              cost: 0,
+              profit: 0,
+            });
+          }
+          const entry = map.get(p3);
+          entry.skuSet.add(it.sku);
+          if (it.vendor) entry.vendorSet.add(it.vendor);
+          if (entry.sampleNames.length < 3 && it.name && !entry.sampleNames.includes(it.name)) {
+            entry.sampleNames.push(it.name);
+          }
+          entry.qty += it.qty;
+          entry.sales += it.sales;
+          entry.cost += it.cost;
+          entry.profit += it.profit;
+        }
+
+        const rows = Array.from(map.values())
+          .sort((a, b) => {
+            if (a.prefix3 === UNCLASSIFIED_PREFIX) return 1;
+            if (b.prefix3 === UNCLASSIFIED_PREFIX) return -1;
+            return a.prefix3.localeCompare(b.prefix3, 'zh-Hant');
+          })
+          .map((entry) => {
+            const rate = getPrefixRate(entry.prefix3);
+            const rawPayout = entry.sales * (rate / 100);
+            const payout = applyRounding(rawPayout);
+            const orgKeep = entry.sales - payout;
+            const payoutExTax = state.taxMode === 'vat5' ? Math.round((payout / 1.05 + Number.EPSILON) * 100) / 100 : payout;
+            const payoutVat = state.taxMode === 'vat5' ? Math.round((payout - payoutExTax + Number.EPSILON) * 100) / 100 : 0;
+
+            return {
+              prefix3: entry.prefix3,
+              skuCount: entry.skuSet.size,
+              vendors: Array.from(entry.vendorSet),
+              sampleNames: entry.sampleNames,
+              qty: entry.qty,
+              sales: entry.sales,
+              cost: entry.cost,
+              profit: entry.profit,
+              rate,
+              payout,
+              orgKeep,
+              payoutExTax,
+              payoutVat,
+            };
+          });
+
+        return rows;
+      }
+
+      function computeInvoiceData(vendorName, basis) {
+        const vendorItems = state.items.filter((it) => it.vendor === vendorName);
+        const vendorRate = getVendorRate(vendorName);
+
+        const prefixGroupMap = new Map();
+        for (const it of vendorItems) {
+          const p3 = it.prefix3 || UNCLASSIFIED_PREFIX;
+          if (!prefixGroupMap.has(p3)) {
+            prefixGroupMap.set(p3, {
+              prefix3: p3,
+              skuSet: new Set(),
+              qty: 0,
+              sales: 0,
+              cost: 0,
+            });
+          }
+          const g = prefixGroupMap.get(p3);
+          g.skuSet.add(it.sku);
+          g.qty += it.qty;
+          g.sales += it.sales;
+          g.cost += it.cost;
+        }
+
+        const prefixSubtotals = Array.from(prefixGroupMap.values())
+          .sort((a, b) => {
+            if (a.prefix3 === UNCLASSIFIED_PREFIX) return 1;
+            if (b.prefix3 === UNCLASSIFIED_PREFIX) return -1;
+            return a.prefix3.localeCompare(b.prefix3, 'zh-Hant');
+          })
+          .map((g) => {
+            const rate = basis === 'prefix3' ? getPrefixRate(g.prefix3) : vendorRate;
+            const payout = applyRounding(g.sales * (rate / 100));
+            return {
+              prefix3: g.prefix3,
+              skuCount: g.skuSet.size,
+              qty: g.qty,
+              sales: g.sales,
+              cost: g.cost,
+              rate,
+              payout,
+            };
+          });
+
+        const detailedItems = vendorItems.map((it) => {
+          const p3 = it.prefix3 || UNCLASSIFIED_PREFIX;
+          const rate = basis === 'prefix3' ? getPrefixRate(p3) : vendorRate;
+          const itemPayout = applyRounding(it.sales * (rate / 100));
+          return {
+            ...it,
+            prefix3: p3,
+            appliedRate: rate,
+            itemPayout,
+          };
+        });
+
+        const totalQty = vendorItems.reduce((acc, it) => acc + it.qty, 0);
+        const totalSales = vendorItems.reduce((acc, it) => acc + it.sales, 0);
+        const totalCost = vendorItems.reduce((acc, it) => acc + it.cost, 0);
+
+        const totalPayout = basis === 'prefix3'
+          ? prefixSubtotals.reduce((acc, g) => acc + g.payout, 0)
+          : applyRounding(totalSales * (vendorRate / 100));
+
+        const orgKeep = totalSales - totalPayout;
+        const payoutExTax = state.taxMode === 'vat5'
+          ? Math.round((totalPayout / 1.05 + Number.EPSILON) * 100) / 100
+          : totalPayout;
+        const payoutVat = state.taxMode === 'vat5'
+          ? Math.round((totalPayout - payoutExTax + Number.EPSILON) * 100) / 100
+          : 0;
 
         return {
-          ...entry,
+          vendorName,
           vendorRate,
-          vendorPayout,
-          orgRetained,
+          detailedItems,
+          prefixSubtotals,
+          totalQty,
+          totalSales,
+          totalCost,
+          totalPayout,
+          orgKeep,
           payoutExTax,
           payoutVat,
         };
-      });
-
-      const totals = vendorRows.reduce(
-        (acc, row) => {
-          acc.skuCount += row.skuCount;
-          acc.totalQty += row.totalQty;
-          acc.totalSales += row.totalSales;
-          acc.totalCost += row.totalCost;
-          acc.vendorPayout += row.vendorPayout;
-          acc.orgRetained += row.orgRetained;
-          acc.payoutExTax += row.payoutExTax;
-          acc.payoutVat += row.payoutVat;
-          return acc;
-        },
-        {
-          skuCount: 0,
-          totalQty: 0,
-          totalSales: 0,
-          totalCost: 0,
-          vendorPayout: 0,
-          orgRetained: 0,
-          payoutExTax: 0,
-          payoutVat: 0,
-        }
-      );
-
-      return { vendorRows, totals };
-    }
-
-    /**
-     * 計算依貨號前 3 碼分組彙總資料
-     */
-    function computePrefix3SummaryData() {
-      const prefixMap = new Map();
-
-      for (const item of state.items) {
-        const prefix3 = getSkuPrefix3(item.sku);
-        if (!prefixMap.has(prefix3)) {
-          prefixMap.set(prefix3, {
-            prefix3,
-            note: state.prefix3Notes[prefix3] || '',
-            skuCount: 0,
-            totalQty: 0,
-            totalSales: 0,
-            totalCost: 0,
-          });
-        }
-        const entry = prefixMap.get(prefix3);
-        entry.skuCount += 1;
-        entry.totalQty += item.qty;
-        entry.totalSales += item.sales;
-        entry.totalCost += item.cost;
       }
 
-      const prefixRows = Array.from(prefixMap.values())
-        .sort((a, b) => {
-          if (a.prefix3 === UNCLASSIFIED_PREFIX) return 1;
-          if (b.prefix3 === UNCLASSIFIED_PREFIX) return -1;
-          return a.prefix3.localeCompare(b.prefix3, 'zh-Hant');
-        })
-        .map((entry) => {
-          const vendorRate = getPrefix3Rate(entry.prefix3);
-          const vendorPayout = applyRounding(entry.totalSales * (vendorRate / 100));
-          const orgRetained =
-            Math.round((entry.totalSales - vendorPayout + Number.EPSILON) * 100) / 100;
-          const payoutExTax = applyRounding(vendorPayout / 1.05);
-          const payoutVat =
-            Math.round((vendorPayout - payoutExTax + Number.EPSILON) * 100) / 100;
+      function renderHeaderAndVerification() {
+        document.getElementById('metaOrgName').textContent = state.orgName || '財團法人張榮發基金會';
+        document.getElementById('metaReportTitle').textContent = state.reportTitle ? `（${state.reportTitle}）` : '';
+        document.getElementById('metaPeriod').textContent = state.period || '—';
+        document.getElementById('metaCreatedDate').textContent = state.createdDate || '—';
+        document.getElementById('metaSourceBadge').textContent = `資料來源：${state.sourceLabel}`;
 
-          return {
-            ...entry,
-            vendorRate,
-            vendorPayout,
-            orgRetained,
-            payoutExTax,
-            payoutVat,
-          };
+        const sumQty = state.items.reduce((acc, it) => acc + it.qty, 0);
+        const sumSales = state.items.reduce((acc, it) => acc + it.sales, 0);
+
+        document.getElementById('excludedCountText').textContent = String(state.excludedFooterRows.length);
+
+        const badge = document.getElementById('verifyBadge');
+        const badgeText = document.getElementById('verifyBadgeText');
+        const footerCompare = document.getElementById('footerCompareText');
+
+        badge.classList.remove(
+          'bg-emerald-500/20', 'text-emerald-100', 'border-emerald-400/40',
+          'bg-amber-500/25', 'text-amber-100', 'border-amber-300/50',
+          'bg-slate-500/20', 'text-slate-200', 'border-slate-400/30'
+        );
+
+        if (state.footerReportedSales === null && state.footerReportedQty === null) {
+          badge.classList.add('bg-slate-500/20', 'text-slate-200', 'border-slate-400/30');
+          badgeText.textContent = '原表無合計列（依明細加總）';
+          footerCompare.textContent = `明細加總：${formatQty(sumQty)} 件 / ${formatCurrency(sumSales)} ｜ 原表無合計列`;
+        } else {
+          const qtyDiff = Math.abs(sumQty - (state.footerReportedQty ?? sumQty));
+          const salesDiff = Math.abs(sumSales - (state.footerReportedSales ?? sumSales));
+          const isMatch = qtyDiff < 0.01 && salesDiff < 0.01;
+
+          if (isMatch) {
+            badge.classList.add('bg-emerald-500/20', 'text-emerald-100', 'border-emerald-400/40');
+            badgeText.textContent = '與原表合計核對一致';
+            footerCompare.textContent = `明細加總：${formatQty(sumQty)} 件 / ${formatCurrency(sumSales)} ｜ 原表合計：${formatQty(state.footerReportedQty)} 件 / ${formatCurrency(state.footerReportedSales)}（核對相符）`;
+          } else {
+            badge.classList.add('bg-amber-500/25', 'text-amber-100', 'border-amber-300/50');
+            badgeText.textContent = '與原表合計有差異';
+            footerCompare.textContent = `明細加總：${formatQty(sumQty)} 件 / ${formatCurrency(sumSales)} ｜ 原表合計：${formatQty(state.footerReportedQty)} 件 / ${formatCurrency(state.footerReportedSales)}（差異 ${formatCurrency(sumSales - (state.footerReportedSales || 0), true)}）`;
+          }
+        }
+
+        document.getElementById('globalVendorRate').value = String(state.globalRate);
+        document.getElementById('globalOrgRateDisplay').textContent = String(Math.round((100 - state.globalRate) * 100) / 100);
+        document.getElementById('roundingMode').value = state.roundingMode;
+        document.getElementById('taxMode').value = state.taxMode;
+        document.getElementById('invoiceCalcBasis').value = state.invoiceCalcBasis;
+      }
+
+      function renderKpis(vendorRows) {
+        const totalQty = state.items.reduce((acc, it) => acc + it.qty, 0);
+        const totalSales = state.items.reduce((acc, it) => acc + it.sales, 0);
+        const totalCost = state.items.reduce((acc, it) => acc + it.cost, 0);
+        const totalPayout = vendorRows.reduce((acc, r) => acc + r.payout, 0);
+        const totalOrgKeep = totalSales - totalPayout;
+        const uniqueSkus = new Set(state.items.map((it) => it.sku)).size;
+        const uniqueVendors = vendorRows.length;
+
+        document.getElementById('kpiTotalQty').textContent = formatQty(totalQty);
+        document.getElementById('kpiSkuMeta').textContent = `共 ${uniqueVendors} 家廠商・${uniqueSkus} 項商品`;
+
+        document.getElementById('kpiTotalSales').textContent = formatCurrency(totalSales);
+        document.getElementById('kpiCostMeta').textContent = `原表成本合計：${formatCurrency(totalCost)}`;
+
+        document.getElementById('kpiVendorPayout').textContent = formatCurrency(totalPayout);
+        if (state.taxMode === 'vat5') {
+          const exTax = vendorRows.reduce((acc, r) => acc + r.payoutExTax, 0);
+          const vat = vendorRows.reduce((acc, r) => acc + r.payoutVat, 0);
+          document.getElementById('kpiVendorTaxMeta').textContent = `未稅參考 ${formatCurrency(exTax)} ＋ 5% 稅額 ${formatCurrency(vat)}`;
+        } else {
+          document.getElementById('kpiVendorTaxMeta').textContent = '依各廠商設定比例試算';
+        }
+
+        document.getElementById('kpiOrgKeep').textContent = formatCurrency(totalOrgKeep);
+        document.getElementById('kpiOrgMeta').textContent = '銷售總額減去廠商請款額';
+      }
+
+      function renderTabsAndSelectors(vendorRows) {
+        const tabVendor = document.getElementById('tabVendor');
+        const tabPrefix3 = document.getElementById('tabPrefix3');
+        const tabInvoice = document.getElementById('tabInvoice');
+
+        const activeCls = ['bg-navy', 'text-white', 'shadow-sm'];
+        const inactiveCls = ['text-slate-600', 'hover:bg-slate-100'];
+
+        [tabVendor, tabPrefix3, tabInvoice].forEach((btn) => {
+          btn.classList.remove(...activeCls, ...inactiveCls);
+          btn.setAttribute('aria-selected', 'false');
         });
 
-      const totals = prefixRows.reduce(
-        (acc, row) => {
-          acc.skuCount += row.skuCount;
-          acc.totalQty += row.totalQty;
-          acc.totalSales += row.totalSales;
-          acc.totalCost += row.totalCost;
-          acc.vendorPayout += row.vendorPayout;
-          acc.orgRetained += row.orgRetained;
-          acc.payoutExTax += row.payoutExTax;
-          acc.payoutVat += row.payoutVat;
-          return acc;
-        },
-        {
-          skuCount: 0,
-          totalQty: 0,
-          totalSales: 0,
-          totalCost: 0,
-          vendorPayout: 0,
-          orgRetained: 0,
-          payoutExTax: 0,
-          payoutVat: 0,
+        if (state.activeTab === 'vendor') {
+          tabVendor.classList.add(...activeCls);
+          tabVendor.setAttribute('aria-selected', 'true');
+        } else if (state.activeTab === 'prefix3') {
+          tabPrefix3.classList.add(...activeCls);
+          tabPrefix3.setAttribute('aria-selected', 'true');
+        } else {
+          tabInvoice.classList.add(...activeCls);
+          tabInvoice.setAttribute('aria-selected', 'true');
         }
-      );
 
-      return { prefixRows, totals };
-    }
+        const summarySection = document.getElementById('summaryCardSection');
+        const detailSection = document.getElementById('detailCardSection');
+        const invoiceSection = document.getElementById('vendorInvoiceSection');
+        const generalSignoff = document.getElementById('generalPrintSignoff');
 
-    /**
-     * 產生預設請款單編號（依對帳區間與廠商名稱組合）
-     */
-    function buildDefaultInvoiceNo(vendorName) {
-      const compactPeriod = (state.meta.period || '')
-        .replace(/[^\d]/g, '')
-        .slice(0, 8) || new Date().toISOString().slice(0, 10).replace(/-/g, '');
-      const cleanVendor = String(vendorName || 'VENDOR').replace(/[^\w\u4e00-\u9fa5]/g, '').slice(0, 6);
-      return `INV-${compactPeriod}-${cleanVendor}`;
-    }
-
-    /**
-     * 取得或初始化單一廠商的請款單表頭與匯款設定
-     */
-    function getVendorInvoiceProfile(vendorName) {
-      const saved = state.vendorProfiles[vendorName] || {};
-      return {
-        orgTitle: saved.orgTitle ?? (state.meta.orgName || '財團法人張榮發基金會'),
-        docNo: saved.docNo ?? buildDefaultInvoiceNo(vendorName),
-        period: saved.period ?? (state.meta.period || ''),
-        createdDate: saved.createdDate ?? (state.meta.createdDate || new Date().toISOString().slice(0, 10)),
-        taxId: saved.taxId ?? '',
-        contact: saved.contact ?? '',
-        bankName: saved.bankName ?? '',
-        bankBranch: saved.bankBranch ?? '',
-        accountName: saved.accountName ?? vendorName,
-        accountNo: saved.accountNo ?? '',
-        note: saved.note ?? '',
-        calcBasis: saved.calcBasis === 'prefix3' ? 'prefix3' : 'vendor',
-      };
-    }
-
-    /**
-     * 儲存單一廠商請款單欄位變更至 localStorage
-     */
-    function updateVendorInvoiceProfile(vendorName, patch) {
-      if (!vendorName) return;
-      const current = getVendorInvoiceProfile(vendorName);
-      state.vendorProfiles[vendorName] = { ...current, ...patch };
-      savePreferences();
-    }
-
-    /**
-     * 計算單一廠商請款單明細、前 3 碼小計與金額摘要
-     */
-    function computeSingleVendorInvoiceData(vendorName, calcBasis) {
-      const vendorItems = state.items.filter((item) => item.vendor === vendorName);
-      const vendorRate = getVendorRate(vendorName);
-
-      const detailedItems = vendorItems.map((item) => {
-        const prefix3 = getSkuPrefix3(item.sku);
-        const appliedRate = calcBasis === 'prefix3' ? getPrefix3Rate(prefix3) : vendorRate;
-        const itemPayout = applyRounding(item.sales * (appliedRate / 100));
-        return {
-          ...item,
-          prefix3,
-          appliedRate,
-          itemPayout,
-        };
-      });
-
-      const prefixMap = new Map();
-      for (const item of detailedItems) {
-        if (!prefixMap.has(item.prefix3)) {
-          prefixMap.set(item.prefix3, {
-            prefix3: item.prefix3,
-            note: state.prefix3Notes[item.prefix3] || '',
-            skuCount: 0,
-            qty: 0,
-            sales: 0,
-            appliedRate: getPrefix3Rate(item.prefix3),
-            payout: 0,
-          });
+        if (state.activeTab === 'invoice') {
+          summarySection.classList.add('hidden');
+          detailSection.classList.add('hidden');
+          invoiceSection.classList.remove('hidden');
+          generalSignoff.classList.add('hidden');
+        } else {
+          summarySection.classList.remove('hidden');
+          detailSection.classList.remove('hidden');
+          invoiceSection.classList.add('hidden');
+          generalSignoff.classList.remove('hidden');
         }
-        const g = prefixMap.get(item.prefix3);
-        g.skuCount += 1;
-        g.qty += item.qty;
-        g.sales += item.sales;
-      }
 
-      const prefixSubtotals = Array.from(prefixMap.values())
-        .sort((a, b) => {
-          if (a.prefix3 === UNCLASSIFIED_PREFIX) return 1;
-          if (b.prefix3 === UNCLASSIFIED_PREFIX) return -1;
-          return a.prefix3.localeCompare(b.prefix3, 'zh-Hant');
-        })
-        .map((g) => ({
-          ...g,
-          payout: applyRounding(g.sales * (g.appliedRate / 100)),
-        }));
-
-      const totalQty = detailedItems.reduce((sum, x) => sum + x.qty, 0);
-      const totalSales = detailedItems.reduce((sum, x) => sum + x.sales, 0);
-      const totalPayout =
-        calcBasis === 'prefix3'
-          ? Math.round(
-              (prefixSubtotals.reduce((sum, g) => sum + g.payout, 0) + Number.EPSILON) * 100
-            ) / 100
-          : applyRounding(totalSales * (vendorRate / 100));
-
-      const payoutExTax = applyRounding(totalPayout / 1.05);
-      const payoutVat =
-        Math.round((totalPayout - payoutExTax + Number.EPSILON) * 100) / 100;
-
-      return {
-        detailedItems,
-        prefixSubtotals,
-        totalQty,
-        totalSales,
-        totalPayout,
-        payoutExTax,
-        payoutVat,
-      };
-    }
-        const entry = prefixMap.get(prefix3);
-        entry.vendorsSet.add(item.vendor);
-        entry.skuCount += 1;
-        entry.totalQty += item.qty;
-        entry.totalSales += item.sales;
-        entry.totalCost += item.cost;
-        entry.totalProfit += Number.isFinite(item.profit) && item.profit !== 0
-          ? item.profit
-          : item.sales - item.cost;
-      }
-
-      const prefixRows = Array.from(prefixMap.values())
-        .sort((a, b) => {
-          if (a.prefix3 === UNCLASSIFIED_PREFIX_KEY) return 1;
-          if (b.prefix3 === UNCLASSIFIED_PREFIX_KEY) return -1;
-          return a.prefix3.localeCompare(b.prefix3, 'zh-Hant');
-        })
-        .map((entry) => {
-          const vendorRate = getPrefixRate(entry.prefix3);
-          const rawPayout = entry.totalSales * (vendorRate / 100);
-          const vendorPayout = applyRounding(rawPayout);
-          const orgRetained =
-            Math.round((entry.totalSales - vendorPayout + Number.EPSILON) * 100) / 100;
-
-          // 5% 營業稅參考試算（含稅參考金額與內含稅拆解）
-          const payoutExTax = applyRounding(vendorPayout / 1.05);
-          const payoutVat =
-            Math.round((vendorPayout - payoutExTax + Number.EPSILON) * 100) / 100;
-          const payoutIncTax = applyRounding(vendorPayout * 1.05);
-
-          return {
-            prefix3: entry.prefix3,
-            note: state.prefixNotes[entry.prefix3] || '',
-            vendorsText: Array.from(entry.vendorsSet).join('、'),
-            skuCount: entry.skuCount,
-            totalQty: entry.totalQty,
-            totalSales: entry.totalSales,
-            totalCost: entry.totalCost,
-            totalProfit: Math.round((entry.totalProfit + Number.EPSILON) * 100) / 100,
-            vendorRate,
-            vendorPayout,
-            orgRetained,
-            payoutExTax,
-            payoutVat,
-            payoutIncTax,
-          };
-        });
-
-      const totals = prefixRows.reduce(
-        (acc, row) => {
-          acc.skuCount += row.skuCount;
-          acc.totalQty += row.totalQty;
-          acc.totalSales += row.totalSales;
-          acc.totalCost += row.totalCost;
-          acc.totalProfit += row.totalProfit;
-          acc.vendorPayout += row.vendorPayout;
-          acc.orgRetained += row.orgRetained;
-          acc.payoutExTax += row.payoutExTax;
-          acc.payoutVat += row.payoutVat;
-          acc.payoutIncTax += row.payoutIncTax;
-          return acc;
-        },
-        {
-          skuCount: 0,
-          totalQty: 0,
-          totalSales: 0,
-          totalCost: 0,
-          totalProfit: 0,
-          vendorPayout: 0,
-          orgRetained: 0,
-          payoutExTax: 0,
-          payoutVat: 0,
-          payoutIncTax: 0,
+        const vendorNames = vendorRows.map((r) => r.vendor);
+        if (!vendorNames.includes(state.selectedInvoiceVendor)) {
+          state.selectedInvoiceVendor = vendorNames[0] || '';
         }
-      );
 
-      return { prefixRows, totals };
-    }
+        const quickSelect = document.getElementById('quickInvoiceVendorSelect');
+        const invSelect = document.getElementById('invoiceVendorSelect');
+        const optionsHtml = vendorNames.length
+          ? vendorNames.map((v) => `<option value="${escapeHtml(v)}" ${v === state.selectedInvoiceVendor ? 'selected' : ''}>${escapeHtml(v)}</option>`).join('')
+          : '<option value="">無可用廠商</option>';
 
-      const qtyMatch =
-        state.meta.originalFooterQty === null ||
-        Math.abs(totals.totalQty - state.meta.originalFooterQty) < 1e-6;
-      const salesMatch =
-        state.meta.originalFooterSales === null ||
-        Math.abs(totals.totalSales - state.meta.originalFooterSales) < 0.01;
+        quickSelect.innerHTML = optionsHtml;
+        invSelect.innerHTML = optionsHtml;
+        quickSelect.value = state.selectedInvoiceVendor;
+        invSelect.value = state.selectedInvoiceVendor;
 
-      if (qtyMatch && salesMatch) {
-        badge.className =
-          'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/20 text-emerald-100 border border-emerald-400/40';
-        badgeText.textContent = '與原表合計核對一致';
-        summaryBox.className =
-          'mt-3 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200/80 text-xs text-emerald-900 flex flex-wrap items-center justify-between gap-2';
-        compareEl.textContent = `明細加總：${formatNumber(totals.totalQty)} 件 / $${formatMoney(totals.totalSales, 0)} ｜ 原表合計：${formatNumber(state.meta.originalFooterQty)} 件 / $${formatMoney(state.meta.originalFooterSales, 0)}（核對相符）`;
-      } else {
-        badge.className =
-          'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/25 text-amber-100 border border-amber-300/50';
-        badgeText.textContent = '與原表合計存在差異';
-        summaryBox.className =
-          'mt-3 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2';
-        compareEl.textContent = `明細加總：${formatNumber(totals.totalQty)} 件 / $${formatMoney(totals.totalSales, 0)} ｜ 原表合計：${formatNumber(state.meta.originalFooterQty)} 件 / $${formatMoney(state.meta.originalFooterSales, 0)}（請檢查折扣或退貨列）`;
-      }
-    }
+        const filterVendorSelect = document.getElementById('filterVendor');
+        const currentFilterVendor = filterVendorSelect.value;
+        filterVendorSelect.innerHTML = '<option value="">全部廠商</option>' +
+          vendorNames.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+        filterVendorSelect.value = vendorNames.includes(currentFilterVendor) ? currentFilterVendor : '';
+        state.filterVendor = filterVendorSelect.value;
 
-    /**
-     * 渲染區塊 A：廠商拆帳請款彙總表（或依貨號前 3 碼統計表）
-     */
-    function renderVendorSummaryTable(vendorRows, totals) {
-      const thead = document.getElementById('vendorSummaryHead');
-      const tbody = document.getElementById('vendorSummaryBody');
-      const tfoot = document.getElementById('vendorSummaryFoot');
-      const cardTitle = document.getElementById('summaryCardTitle');
-      const cardSubtitle = document.getElementById('summaryCardSubtitle');
-      const prefixBadge = document.getElementById('activePrefixFilterBadge');
-      const prefixBadgeText = document.getElementById('activePrefixFilterText');
-      const showVat = state.taxMode === 'vat5';
+        const prefixes = getUniquePrefixes(state.items);
+        const filterPrefixSelect = document.getElementById('filterPrefix3');
+        const currentFilterPrefix = filterPrefixSelect.value;
+        filterPrefixSelect.innerHTML = '<option value="">全部前 3 碼</option>' +
+          prefixes.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+        filterPrefixSelect.value = prefixes.includes(currentFilterPrefix) ? currentFilterPrefix : '';
+        state.filterPrefix3 = filterPrefixSelect.value;
 
-      if (state.filterPrefix3) {
-        prefixBadge.classList.remove('hidden');
-        prefixBadgeText.textContent = `目前篩選前 3 碼：${state.filterPrefix3}`;
-      } else {
-        prefixBadge.classList.add('hidden');
+        const activeBadge = document.getElementById('activePrefixFilterBadge');
+        const activeBadgeText = document.getElementById('activePrefixFilterText');
+        if (state.filterPrefix3) {
+          activeBadge.classList.remove('hidden');
+          activeBadgeText.textContent = `明細已篩選前 3 碼：${state.filterPrefix3}`;
+        } else {
+          activeBadge.classList.add('hidden');
+          activeBadgeText.textContent = '';
+        }
       }
 
-      if (state.activeTab === 'prefix3') {
-        const { prefixRows, totals: pTotals } = computePrefix3SummaryData();
-        cardTitle.textContent = '區塊 A｜依貨號前 3 碼拆帳統計表';
-        cardSubtitle.textContent = '點擊前 3 碼標籤可連動篩選下方明細；各群組備註與拆帳比例將自動記憶於瀏覽器';
+      function renderSummaryTable(vendorRows, prefixRows) {
+        const titleEl = document.getElementById('summaryCardTitle');
+        const subtitleEl = document.getElementById('summaryCardSubtitle');
+        const thead = document.getElementById('vendorSummaryHead');
+        const tbody = document.getElementById('vendorSummaryBody');
+        const tfoot = document.getElementById('vendorSummaryFoot');
+        const showVat = state.taxMode === 'vat5';
+
+        if (state.activeTab === 'prefix3') {
+          titleEl.textContent = '區塊 A｜依管理貨號前 3 碼分組拆帳彙總表';
+          subtitleEl.textContent = '相同管理貨號前 3 碼自動歸為一組計算拆帳金額；點擊前 3 碼標籤可篩選下方明細，或直接修改各組拆帳比例';
+
+          thead.innerHTML = `
+            <tr>
+              <th class="px-4 py-3 whitespace-nowrap">管理貨號前 3 碼</th>
+              <th class="px-4 py-3 whitespace-nowrap">涵蓋廠商</th>
+              <th class="px-4 py-3 text-right whitespace-nowrap">品項數</th>
+              <th class="px-4 py-3 text-right whitespace-nowrap">銷售數量</th>
+              <th class="px-4 py-3 text-right whitespace-nowrap">銷售總金額</th>
+              <th class="px-4 py-3 text-right whitespace-nowrap">拆帳比例 (%)</th>
+              <th class="px-4 py-3 text-right whitespace-nowrap">群組請款金額</th>
+              ${showVat ? '<th class="px-4 py-3 text-right whitespace-nowrap">未稅 / 5% 稅額參考</th>' : ''}
+              <th class="px-4 py-3 text-right whitespace-nowrap">本單位留存額</th>
+              <th class="px-4 py-3 text-center whitespace-nowrap no-print">明細連動</th>
+            </tr>
+          `;
+
+          if (!prefixRows.length) {
+            tbody.innerHTML = `<tr><td colspan="${showVat ? 10 : 9}" class="px-4 py-8 text-center text-slate-400">尚無貨號前 3 碼統計資料</td></tr>`;
+            tfoot.innerHTML = '';
+            return;
+          }
+
+          tbody.innerHTML = prefixRows.map((row) => {
+            const isUnclassified = row.prefix3 === UNCLASSIFIED_PREFIX;
+            const isSelectedFilter = state.filterPrefix3 === row.prefix3;
+            const vendorBadges = row.vendors.length
+              ? row.vendors.map((v) => `<span class="inline-block px-2 py-0.5 rounded-md text-xs bg-slate-100 text-slate-700 mr-1 mb-0.5">${escapeHtml(v)}</span>`).join('')
+              : '<span class="text-slate-400">—</span>';
+
+            return `
+              <tr class="hover:bg-slate-50/90 transition ${isSelectedFilter ? 'bg-tealaccent-soft/40' : ''}">
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <button type="button" data-filter-prefix="${escapeHtml(row.prefix3)}" class="prefix-jump-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono font-bold text-xs cursor-pointer transition ${isUnclassified ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-navy-soft text-navy hover:bg-blue-200/70'}" title="點擊篩選此貨號前 3 碼明細">
+                    <span>${escapeHtml(row.prefix3)}</span>
+                  </button>
+                  ${row.sampleNames.length ? `<div class="text-[11px] text-slate-400 mt-0.5 truncate max-w-[160px]" title="${escapeHtml(row.sampleNames.join('、'))}">${escapeHtml(row.sampleNames.join('、'))}</div>` : ''}
+                </td>
+                <td class="px-4 py-3">${vendorBadges}</td>
+                <td class="px-4 py-3 text-right tabular-nums text-slate-700">${formatQty(row.skuCount)}</td>
+                <td class="px-4 py-3 text-right tabular-nums font-medium text-slate-800">${formatQty(row.qty)}</td>
+                <td class="px-4 py-3 text-right tabular-nums font-semibold text-slate-900">${formatCurrency(row.sales)}</td>
+                <td class="px-4 py-3 text-right whitespace-nowrap">
+                  <div class="inline-flex items-center justify-end gap-1">
+                    <input type="number" min="0" max="100" step="0.1" value="${row.rate}" data-prefix-rate="${escapeHtml(row.prefix3)}" aria-label="${escapeHtml(row.prefix3)} 拆帳比例" class="prefix-rate-input print-input-plain w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-right text-sm font-semibold text-navy tabular-nums focus:outline-none focus:ring-2 focus:ring-tealaccent focus:border-tealaccent" />
+                    <span class="text-xs text-slate-400 font-semibold">%</span>
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-right tabular-nums font-bold text-tealaccent">${formatCurrency(row.payout)}</td>
+                ${showVat ? `<td class="px-4 py-3 text-right tabular-nums text-xs text-slate-600">${formatCurrency(row.payoutExTax)} / ${formatCurrency(row.payoutVat)}</td>` : ''}
+                <td class="px-4 py-3 text-right tabular-nums font-semibold text-navy">${formatCurrency(row.orgKeep)}</td>
+                <td class="px-4 py-3 text-center whitespace-nowrap no-print">
+                  <button type="button" data-filter-prefix="${escapeHtml(row.prefix3)}" class="prefix-jump-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 hover:border-tealaccent hover:text-tealaccent text-slate-600 transition cursor-pointer">
+                    ${isSelectedFilter ? '已篩選中' : '查看明細'}
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          const sumSku = prefixRows.reduce((a, b) => a + b.skuCount, 0);
+          const sumQty = prefixRows.reduce((a, b) => a + b.qty, 0);
+          const sumSales = prefixRows.reduce((a, b) => a + b.sales, 0);
+          const sumPayout = prefixRows.reduce((a, b) => a + b.payout, 0);
+          const sumKeep = sumSales - sumPayout;
+          const sumExTax = prefixRows.reduce((a, b) => a + b.payoutExTax, 0);
+          const sumVat = prefixRows.reduce((a, b) => a + b.payoutVat, 0);
+          const effectiveRate = sumSales > 0 ? Math.round((sumPayout / sumSales) * 1000) / 10 : 0;
+
+          tfoot.innerHTML = `
+            <tr>
+              <td class="px-4 py-3" colspan="2">合計（共 ${prefixRows.length} 組前 3 碼）</td>
+              <td class="px-4 py-3 text-right tabular-nums">${formatQty(sumSku)}</td>
+              <td class="px-4 py-3 text-right tabular-nums">${formatQty(sumQty)}</td>
+              <td class="px-4 py-3 text-right tabular-nums">${formatCurrency(sumSales)}</td>
+              <td class="px-4 py-3 text-right tabular-nums">加權 ${formatRate(effectiveRate)}</td>
+              <td class="px-4 py-3 text-right tabular-nums text-tealaccent">${formatCurrency(sumPayout)}</td>
+              ${showVat ? `<td class="px-4 py-3 text-right tabular-nums text-xs">${formatCurrency(sumExTax)} / ${formatCurrency(sumVat)}</td>` : ''}
+              <td class="px-4 py-3 text-right tabular-nums">${formatCurrency(sumKeep)}</td>
+              <td class="px-4 py-3 no-print"></td>
+            </tr>
+          `;
+          return;
+        }
+
+        titleEl.textContent = '區塊 A｜廠商拆帳請款彙總表';
+        subtitleEl.textContent = '可直接修改單一廠商的拆帳比例（自動記憶），或點擊右側「產生請款單」開啟正式 A4 請款單';
 
         thead.innerHTML = `
           <tr>
-            <th class="px-4 py-3 whitespace-nowrap">貨號前 3 碼</th>
-            <th class="px-4 py-3 min-w-[140px]">群組備註（自動記憶）</th>
+            <th class="px-4 py-3 whitespace-nowrap">廠商名稱</th>
+            <th class="px-4 py-3 whitespace-nowrap">包含貨號前 3 碼</th>
             <th class="px-4 py-3 text-right whitespace-nowrap">品項數</th>
-            <th class="px-4 py-3 text-right whitespace-nowrap">銷售總數量</th>
+            <th class="px-4 py-3 text-right whitespace-nowrap">銷售數量</th>
             <th class="px-4 py-3 text-right whitespace-nowrap">銷售總金額</th>
-            <th class="px-4 py-3 text-right whitespace-nowrap">拆帳比例 %</th>
-            <th class="px-4 py-3 text-right whitespace-nowrap text-tealaccent">群組請款金額</th>
-            ${
-              showVat
-                ? `<th class="px-4 py-3 text-right whitespace-nowrap text-slate-500">未稅參考額</th>
-                   <th class="px-4 py-3 text-right whitespace-nowrap text-slate-500">5% 稅額參考</th>`
-                : ''
-            }
-            <th class="px-4 py-3 text-right whitespace-nowrap">本單位留存金額</th>
+            <th class="px-4 py-3 text-right whitespace-nowrap">拆帳比例 (%)</th>
+            <th class="px-4 py-3 text-right whitespace-nowrap">廠商請款金額</th>
+            ${showVat ? '<th class="px-4 py-3 text-right whitespace-nowrap">未稅 / 5% 稅額參考</th>' : ''}
+            <th class="px-4 py-3 text-right whitespace-nowrap">本單位留存額</th>
+            <th class="px-4 py-3 text-center whitespace-nowrap no-print">請款單</th>
           </tr>
         `;
 
-        tbody.innerHTML = prefixRows
-          .map(
-            (row) => `
-            <tr class="hover:bg-slate-50/80 transition">
-              <td class="px-4 py-3 whitespace-nowrap">
-                <button
-                  type="button"
-                  data-filter-prefix-btn="${escapeHtml(row.prefix3)}"
-                  class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold font-mono bg-navy-soft hover:bg-blue-100 text-navy border border-blue-200/80 transition cursor-pointer"
-                  title="點擊篩選此貨號前 3 碼明細"
-                >
-                  ${escapeHtml(row.prefix3)}
-                </button>
-              </td>
-              <td class="px-4 py-3">
-                <input
-                  type="text"
-                  value="${escapeHtml(row.note)}"
-                  placeholder="輸入類別備註..."
-                  data-prefix3-note="${escapeHtml(row.prefix3)}"
-                  class="print-input-plain w-full max-w-[200px] rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-tealaccent focus:border-tealaccent"
-                />
-              </td>
-              <td class="px-4 py-3 text-right tabular-nums text-slate-600">${formatNumber(row.skuCount)}</td>
-              <td class="px-4 py-3 text-right tabular-nums text-slate-700">${formatNumber(row.totalQty)}</td>
-              <td class="px-4 py-3 text-right tabular-nums font-semibold text-slate-900">$${formatMoney(row.totalSales, 0)}</td>
+        if (!vendorRows.length) {
+          tbody.innerHTML = `<tr><td colspan="${showVat ? 10 : 9}" class="px-4 py-8 text-center text-slate-400">尚無廠商統計資料</td></tr>`;
+          tfoot.innerHTML = '';
+          return;
+        }
+
+        tbody.innerHTML = vendorRows.map((row) => {
+          const prefixTags = row.prefixes
+            .map((p) => `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-mono bg-slate-100 text-slate-700 mr-1">${escapeHtml(p)}</span>`)
+            .join('');
+
+          return `
+            <tr class="hover:bg-slate-50/90 transition">
+              <td class="px-4 py-3 font-bold text-navy whitespace-nowrap">${escapeHtml(row.vendor)}</td>
+              <td class="px-4 py-3">${prefixTags}</td>
+              <td class="px-4 py-3 text-right tabular-nums text-slate-700">${formatQty(row.skuCount)}</td>
+              <td class="px-4 py-3 text-right tabular-nums font-medium text-slate-800">${formatQty(row.qty)}</td>
+              <td class="px-4 py-3 text-right tabular-nums font-semibold text-slate-900">${formatCurrency(row.sales)}</td>
               <td class="px-4 py-3 text-right whitespace-nowrap">
                 <div class="inline-flex items-center justify-end gap-1">
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="0.1"
-                    value="${row.vendorRate}"
-                    data-prefix3-rate="${escapeHtml(row.prefix3)}"
-                    aria-label="${escapeHtml(row.prefix3)} 拆帳比例"
-                    class="print-input-plain w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-right text-sm font-semibold text-navy tabular-nums focus:outline-none focus:ring-2 focus:ring-tealaccent focus:border-tealaccent"
-                  />
-                  <span class="text-xs text-slate-500">%</span>
+                  <input type="number" min="0" max="100" step="0.1" value="${row.rate}" data-vendor-rate="${escapeHtml(row.vendor)}" aria-label="${escapeHtml(row.vendor)} 拆帳比例" class="vendor-rate-input print-input-plain w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-right text-sm font-semibold text-navy tabular-nums focus:outline-none focus:ring-2 focus:ring-tealaccent focus:border-tealaccent" />
+                  <span class="text-xs text-slate-400 font-semibold">%</span>
                 </div>
               </td>
-              <td class="px-4 py-3 text-right tabular-nums font-bold text-tealaccent">$${formatMoney(row.vendorPayout)}</td>
-              ${
-                showVat
-                  ? `<td class="px-4 py-3 text-right tabular-nums text-slate-600">$${formatMoney(row.payoutExTax)}</td>
-                     <td class="px-4 py-3 text-right tabular-nums text-slate-600">$${formatMoney(row.payoutVat)}</td>`
-                  : ''
-              }
-              <td class="px-4 py-3 text-right tabular-nums font-semibold text-navy">$${formatMoney(row.orgRetained)}</td>
+              <td class="px-4 py-3 text-right tabular-nums font-bold text-tealaccent">${formatCurrency(row.payout)}</td>
+              ${showVat ? `<td class="px-4 py-3 text-right tabular-nums text-xs text-slate-600">${formatCurrency(row.payoutExTax)} / ${formatCurrency(row.payoutVat)}</td>` : ''}
+              <td class="px-4 py-3 text-right tabular-nums font-semibold text-navy">${formatCurrency(row.orgKeep)}</td>
+              <td class="px-4 py-3 text-center whitespace-nowrap no-print">
+                <button type="button" data-open-invoice="${escapeHtml(row.vendor)}" class="open-invoice-btn px-3 py-1 rounded-lg text-xs font-semibold bg-tealaccent hover:bg-tealaccent-dark text-white transition cursor-pointer">
+                  產生請款單
+                </button>
+              </td>
             </tr>
-          `
-          )
-          .join('');
+          `;
+        }).join('');
+
+        const sumSku = vendorRows.reduce((a, b) => a + b.skuCount, 0);
+        const sumQty = vendorRows.reduce((a, b) => a + b.qty, 0);
+        const sumSales = vendorRows.reduce((a, b) => a + b.sales, 0);
+        const sumPayout = vendorRows.reduce((a, b) => a + b.payout, 0);
+        const sumKeep = sumSales - sumPayout;
+        const sumExTax = vendorRows.reduce((a, b) => a + b.payoutExTax, 0);
+        const sumVat = vendorRows.reduce((a, b) => a + b.payoutVat, 0);
+        const weightedRate = sumSales > 0 ? Math.round((sumPayout / sumSales) * 1000) / 10 : 0;
 
         tfoot.innerHTML = `
           <tr>
-            <td class="px-4 py-3.5 whitespace-nowrap">總計（${prefixRows.length} 組）</td>
-            <td class="px-4 py-3.5 text-xs font-medium text-slate-500">—</td>
-            <td class="px-4 py-3.5 text-right tabular-nums">${formatNumber(pTotals.skuCount)}</td>
-            <td class="px-4 py-3.5 text-right tabular-nums">${formatNumber(pTotals.totalQty)}</td>
-            <td class="px-4 py-3.5 text-right tabular-nums">$${formatMoney(pTotals.totalSales, 0)}</td>
-            <td class="px-4 py-3.5 text-right text-xs font-medium text-slate-600">—</td>
-            <td class="px-4 py-3.5 text-right tabular-nums text-tealaccent">$${formatMoney(pTotals.vendorPayout)}</td>
-            ${
-              showVat
-                ? `<td class="px-4 py-3.5 text-right tabular-nums text-slate-700">$${formatMoney(pTotals.payoutExTax)}</td>
-                   <td class="px-4 py-3.5 text-right tabular-nums text-slate-700">$${formatMoney(pTotals.payoutVat)}</td>`
-                : ''
-            }
-            <td class="px-4 py-3.5 text-right tabular-nums text-navy">$${formatMoney(pTotals.orgRetained)}</td>
+            <td class="px-4 py-3" colspan="2">合計（共 ${vendorRows.length} 家廠商）</td>
+            <td class="px-4 py-3 text-right tabular-nums">${formatQty(sumSku)}</td>
+            <td class="px-4 py-3 text-right tabular-nums">${formatQty(sumQty)}</td>
+            <td class="px-4 py-3 text-right tabular-nums">${formatCurrency(sumSales)}</td>
+            <td class="px-4 py-3 text-right tabular-nums">加權 ${formatRate(weightedRate)}</td>
+            <td class="px-4 py-3 text-right tabular-nums text-tealaccent">${formatCurrency(sumPayout)}</td>
+            ${showVat ? `<td class="px-4 py-3 text-right tabular-nums text-xs">${formatCurrency(sumExTax)} / ${formatCurrency(sumVat)}</td>` : ''}
+            <td class="px-4 py-3 text-right tabular-nums">${formatCurrency(sumKeep)}</td>
+            <td class="px-4 py-3 no-print"></td>
           </tr>
         `;
-
-        tbody.querySelectorAll('button[data-filter-prefix-btn]').forEach((btn) => {
-          btn.addEventListener('click', (e) => {
-            const code = e.currentTarget.getAttribute('data-filter-prefix-btn');
-            state.filterPrefix3 = state.filterPrefix3 === code ? '' : code;
-            renderAll();
-          });
-        });
-
-        tbody.querySelectorAll('input[data-prefix3-note]').forEach((input) => {
-          input.addEventListener('change', (e) => {
-            const code = e.target.getAttribute('data-prefix3-note');
-            state.prefix3Notes[code] = e.target.value.trim();
-            savePreferences();
-          });
-        });
-
-        tbody.querySelectorAll('input[data-prefix3-rate]').forEach((input) => {
-          input.addEventListener('change', (e) => {
-            const code = e.target.getAttribute('data-prefix3-rate');
-            const nextRate = clampRate(e.target.value);
-            e.target.value = nextRate;
-            state.prefix3Rates[code] = nextRate;
-            savePreferences();
-            renderAll();
-          });
-        });
-        return;
       }
 
-      cardTitle.textContent = '區塊 A｜廠商拆帳請款彙總表';
-      cardSubtitle.textContent = '可直接修改單一廠商的拆帳比例（自動記憶），或點擊右側「產生請款單」開啟正式 A4 請款單';
+      function renderDetailTable() {
+        const tbody = document.getElementById('detailTableBody');
+        const emptyState = document.getElementById('detailEmptyState');
+        const kw = state.searchKeyword.trim().toLowerCase();
 
-      thead.innerHTML = `
-        <tr>
-          <th class="px-4 py-3 whitespace-nowrap">廠商名稱</th>
-          <th class="px-4 py-3 text-right whitespace-nowrap">品項數</th>
-          <th class="px-4 py-3 text-right whitespace-nowrap">銷售總數量</th>
-          <th class="px-4 py-3 text-right whitespace-nowrap">銷售總金額</th>
-          <th class="px-4 py-3 text-right whitespace-nowrap">原表成本合計</th>
-          <th class="px-4 py-3 text-right whitespace-nowrap">廠商拆帳比例 %</th>
-          <th class="px-4 py-3 text-right whitespace-nowrap text-tealaccent">廠商請款金額</th>
-          ${
-            showVat
-              ? `<th class="px-4 py-3 text-right whitespace-nowrap text-slate-500">未稅參考額</th>
-                 <th class="px-4 py-3 text-right whitespace-nowrap text-slate-500">5% 稅額參考</th>`
-              : ''
-          }
-          <th class="px-4 py-3 text-right whitespace-nowrap">本單位留存金額</th>
-          <th class="px-4 py-3 text-right whitespace-nowrap no-print">專屬報表</th>
-        </tr>
-      `;
+        const usePrefixRateInDetail = state.activeTab === 'prefix3';
 
-      tbody.innerHTML = vendorRows
-        .map(
-          (row) => `
-          <tr class="hover:bg-slate-50/80 transition">
-            <td class="px-4 py-3 font-semibold text-navy whitespace-nowrap">
-              <button
-                type="button"
-                data-filter-vendor-btn="${escapeHtml(row.vendor)}"
-                class="hover:underline cursor-pointer text-left"
-                title="點擊篩選此廠商明細"
-              >${escapeHtml(row.vendor)}</button>
-            </td>
-            <td class="px-4 py-3 text-right tabular-nums text-slate-600">${formatNumber(row.skuCount)}</td>
-            <td class="px-4 py-3 text-right tabular-nums text-slate-700">${formatNumber(row.totalQty)}</td>
-            <td class="px-4 py-3 text-right tabular-nums font-semibold text-slate-900">$${formatMoney(row.totalSales, 0)}</td>
-            <td class="px-4 py-3 text-right tabular-nums text-slate-600">$${formatMoney(row.totalCost, 2)}</td>
-            <td class="px-4 py-3 text-right whitespace-nowrap">
-              <div class="inline-flex items-center justify-end gap-1">
-                <input
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="0.1"
-                  value="${row.vendorRate}"
-                  data-vendor-rate="${escapeHtml(row.vendor)}"
-                  aria-label="${escapeHtml(row.vendor)} 拆帳比例"
-                  class="print-input-plain w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-right text-sm font-semibold text-navy tabular-nums focus:outline-none focus:ring-2 focus:ring-tealaccent focus:border-tealaccent"
-                />
-                <span class="text-xs text-slate-500">%</span>
-              </div>
-            </td>
-            <td class="px-4 py-3 text-right tabular-nums font-bold text-tealaccent">$${formatMoney(row.vendorPayout)}</td>
-            ${
-              showVat
-                ? `<td class="px-4 py-3 text-right tabular-nums text-slate-600">$${formatMoney(row.payoutExTax)}</td>
-                   <td class="px-4 py-3 text-right tabular-nums text-slate-600">$${formatMoney(row.payoutVat)}</td>`
-                : ''
+        const enriched = state.items
+          .filter((it) => {
+            if (state.filterVendor && it.vendor !== state.filterVendor) return false;
+            if (state.filterPrefix3 && (it.prefix3 || UNCLASSIFIED_PREFIX) !== state.filterPrefix3) return false;
+            if (kw) {
+              const hay = `${it.sku} ${it.prefix3} ${it.vendor} ${it.name} ${it.category}`.toLowerCase();
+              if (!hay.includes(kw)) return false;
             }
-            <td class="px-4 py-3 text-right tabular-nums font-semibold text-navy">$${formatMoney(row.orgRetained)}</td>
-            <td class="px-4 py-3 text-right whitespace-nowrap no-print">
-              <button
-                type="button"
-                data-open-invoice="${escapeHtml(row.vendor)}"
-                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-tealaccent-soft hover:bg-tealaccent text-tealaccent hover:text-white border border-tealaccent/30 transition cursor-pointer"
-              >
-                產生請款單
-              </button>
-            </td>
-          </tr>
-        `
-        )
-        .join('');
+            return true;
+          })
+          .map((it) => {
+            const p3 = it.prefix3 || UNCLASSIFIED_PREFIX;
+            const appliedRate = usePrefixRateInDetail ? getPrefixRate(p3) : getVendorRate(it.vendor);
+            const itemPayout = applyRounding(it.sales * (appliedRate / 100));
+            return {
+              ...it,
+              prefix3: p3,
+              appliedRate,
+              itemPayout,
+            };
+          });
 
-      tfoot.innerHTML = `
-        <tr>
-          <td class="px-4 py-3.5 whitespace-nowrap">總計（${vendorRows.length} 家）</td>
-          <td class="px-4 py-3.5 text-right tabular-nums">${formatNumber(totals.skuCount)}</td>
-          <td class="px-4 py-3.5 text-right tabular-nums">${formatNumber(totals.totalQty)}</td>
-          <td class="px-4 py-3.5 text-right tabular-nums">$${formatMoney(totals.totalSales, 0)}</td>
-          <td class="px-4 py-3.5 text-right tabular-nums">$${formatMoney(totals.totalCost, 2)}</td>
-          <td class="px-4 py-3.5 text-right text-xs font-medium text-slate-600">—</td>
-          <td class="px-4 py-3.5 text-right tabular-nums text-tealaccent">$${formatMoney(totals.vendorPayout)}</td>
-          ${
-            showVat
-              ? `<td class="px-4 py-3.5 text-right tabular-nums text-slate-700">$${formatMoney(totals.payoutExTax)}</td>
-                 <td class="px-4 py-3.5 text-right tabular-nums text-slate-700">$${formatMoney(totals.payoutVat)}</td>`
-              : ''
+        document.querySelectorAll('#detailCardSection thead th[data-sort]').forEach((th) => {
+          const key = th.getAttribute('data-sort');
+          const ind = th.querySelector('.sort-ind');
+          if (!ind) return;
+          if (key === state.sortKey) {
+            ind.textContent = state.sortDir === 'asc' ? '▲' : '▼';
+            ind.className = 'sort-ind text-tealaccent font-bold ml-1';
+          } else {
+            ind.textContent = '↕';
+            ind.className = 'sort-ind text-slate-300 ml-1';
           }
-          <td class="px-4 py-3.5 text-right tabular-nums text-navy">$${formatMoney(totals.orgRetained)}</td>
-          <td class="px-4 py-3.5 no-print"></td>
-        </tr>
-      `;
-
-      // 綁定點擊廠商名稱篩選明細
-      tbody.querySelectorAll('button[data-filter-vendor-btn]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          const vName = e.currentTarget.getAttribute('data-filter-vendor-btn');
-          state.filterVendor = state.filterVendor === vName ? '' : vName;
-          renderAll();
         });
-      });
 
-      // 綁定「產生請款單」按鈕切換至單一廠商正式 A4 請款單
-      tbody.querySelectorAll('button[data-open-invoice]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          const vName = e.currentTarget.getAttribute('data-open-invoice');
-          state.selectedInvoiceVendor = vName;
-          state.activeTab = 'invoice';
-          renderAll();
-          document.getElementById('vendorInvoiceSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-      });
-
-      // 綁定個別廠商拆帳比例即時編輯事件（存入 localStorage 並重算）
-      tbody.querySelectorAll('input[data-vendor-rate]').forEach((input) => {
-        input.addEventListener('change', (e) => {
-          const vName = e.target.getAttribute('data-vendor-rate');
-          const nextRate = clampRate(e.target.value);
-          e.target.value = nextRate;
-          state.vendorRates[vName] = nextRate;
-          savePreferences();
-          renderAll();
-        });
-      });
-    }
-
-    /**
-     * 更新廠商篩選、前 3 碼篩選與請款單廠商下拉選單選項
-     */
-    function renderVendorFilterOptions(vendorRows) {
-      const select = document.getElementById('filterVendor');
-      const current = state.filterVendor;
-      const options = ['<option value="">全部廠商</option>'].concat(
-        vendorRows.map(
-          (v) =>
-            `<option value="${escapeHtml(v.vendor)}" ${
-              v.vendor === current ? 'selected' : ''
-            }>${escapeHtml(v.vendor)}（${v.skuCount} 項）</option>`
-        )
-      );
-      select.innerHTML = options.join('');
-
-      // 同步前 3 碼篩選下拉選單
-      const { prefixRows } = computePrefix3SummaryData();
-      const prefixSelect = document.getElementById('filterPrefix3');
-      prefixSelect.innerHTML = ['<option value="">全部前 3 碼</option>']
-        .concat(
-          prefixRows.map(
-            (p) =>
-              `<option value="${escapeHtml(p.prefix3)}" ${
-                p.prefix3 === state.filterPrefix3 ? 'selected' : ''
-              }>${escapeHtml(p.prefix3)}（${p.skuCount} 項）</option>`
-          )
-        )
-        .join('');
-
-      // 同步上方快速切換選單與請款單工具列廠商選單
-      if (vendorRows.length && !vendorRows.some((v) => v.vendor === state.selectedInvoiceVendor)) {
-        state.selectedInvoiceVendor = vendorRows[0].vendor;
-      }
-      const invoiceOptions = vendorRows
-        .map(
-          (v) =>
-            `<option value="${escapeHtml(v.vendor)}" ${
-              v.vendor === state.selectedInvoiceVendor ? 'selected' : ''
-            }>${escapeHtml(v.vendor)}（$${formatMoney(v.totalSales, 0)}）</option>`
-        )
-        .join('');
-      document.getElementById('quickInvoiceVendorSelect').innerHTML = invoiceOptions;
-      document.getElementById('invoiceVendorSelect').innerHTML = invoiceOptions;
-    }
-
-    /**
-     * 渲染區塊 B：當月商品銷售明細表（含篩選、搜尋與排序）
-     */
-    function renderDetailTable() {
-      const tbody = document.getElementById('detailTableBody');
-      const emptyEl = document.getElementById('detailEmptyState');
-      const kw = state.searchKeyword.trim().toLowerCase();
-
-      const enriched = state.items
-        .map((item) => {
-          const prefix3 = getSkuPrefix3(item.sku);
-          const appliedRate =
-            state.activeTab === 'prefix3' ? getPrefix3Rate(prefix3) : getVendorRate(item.vendor);
-          const itemPayout = applyRounding(item.sales * (appliedRate / 100));
-          return {
-            ...item,
-            prefix3,
-            appliedRate,
-            itemPayout,
-          };
-        })
-        .filter((item) => {
-          if (state.filterVendor && item.vendor !== state.filterVendor) return false;
-          if (state.filterPrefix3 && item.prefix3 !== state.filterPrefix3) return false;
-          if (kw) {
-            const hitSku = item.sku.toLowerCase().includes(kw);
-            const hitPrefix = item.prefix3.toLowerCase().includes(kw);
-            const hitName = item.name.toLowerCase().includes(kw);
-            const hitVendor = item.vendor.toLowerCase().includes(kw);
-            if (!hitSku && !hitPrefix && !hitName && !hitVendor) return false;
+        enriched.sort((a, b) => {
+          let cmp = 0;
+          const k = state.sortKey;
+          if (['unitPrice', 'qty', 'discount', 'sales', 'appliedRate', 'itemPayout', 'stock'].includes(k)) {
+            cmp = (Number(a[k]) || 0) - (Number(b[k]) || 0);
+          } else {
+            cmp = String(a[k] ?? '').localeCompare(String(b[k] ?? ''), 'zh-Hant', { numeric: true });
           }
-          return true;
+          return state.sortDir === 'asc' ? cmp : -cmp;
         });
 
-      const dir = state.sortDir === 'asc' ? 1 : -1;
-      enriched.sort((a, b) => {
-        const va = a[state.sortKey];
-        const vb = b[state.sortKey];
-        if (typeof va === 'number' && typeof vb === 'number') {
-          return (va - vb) * dir;
+        if (!enriched.length) {
+          tbody.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
         }
-        return String(va ?? '').localeCompare(String(vb ?? ''), 'zh-Hant') * dir;
-      });
 
-      // 更新表頭排序指示箭頭
-      document.querySelectorAll('th[data-sort]').forEach((th) => {
-        const key = th.getAttribute('data-sort');
-        const ind = th.querySelector('.sort-ind');
-        if (!ind) return;
-        ind.textContent = key === state.sortKey ? (state.sortDir === 'asc' ? '▲' : '▼') : '';
-      });
-
-      if (!enriched.length) {
-        tbody.innerHTML = '';
-        emptyEl.classList.remove('hidden');
-        return;
-      }
-
-      emptyEl.classList.add('hidden');
-      tbody.innerHTML = enriched
-        .map((item) => {
-          const lowStock = item.stock <= 0;
-          const stockHtml = lowStock
-            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-rose-700 border border-orange-300 tabular-nums">${formatNumber(item.stock)}</span>`
-            : `<span class="text-slate-700 tabular-nums">${formatNumber(item.stock)}</span>`;
+        emptyState.classList.add('hidden');
+        tbody.innerHTML = enriched.map((it) => {
+          const isLowOrNegativeStock = Number(it.stock) <= 0;
+          const stockBadge = isLowOrNegativeStock
+            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-800 border border-orange-300 tabular-nums">${formatQty(it.stock)}</span>`
+            : `<span class="tabular-nums text-slate-700">${formatQty(it.stock)}</span>`;
 
           return `
-            <tr class="hover:bg-slate-50/80 transition">
-              <td class="px-4 py-2.5 font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap">${escapeHtml(item.sku)}</td>
+            <tr class="hover:bg-slate-50/90 transition">
+              <td class="px-4 py-2.5 font-mono text-xs font-semibold text-slate-800 whitespace-nowrap tabular-nums">${escapeHtml(it.sku)}</td>
               <td class="px-4 py-2.5 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono font-semibold bg-slate-100 text-slate-700">${escapeHtml(item.prefix3)}</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono font-semibold ${it.prefix3 === UNCLASSIFIED_PREFIX ? 'bg-amber-100 text-amber-800' : 'bg-navy-soft text-navy'}">${escapeHtml(it.prefix3)}</span>
               </td>
-              <td class="px-4 py-2.5 font-medium text-navy whitespace-nowrap">${escapeHtml(item.vendor)}</td>
-              <td class="px-4 py-2.5 text-slate-800">${escapeHtml(item.name)}</td>
-              <td class="px-4 py-2.5 text-right tabular-nums text-slate-700">$${formatMoney(item.unitPrice, 0)}</td>
-              <td class="px-4 py-2.5 text-right tabular-nums font-medium text-slate-800">${formatNumber(item.qty)}</td>
-              <td class="px-4 py-2.5 text-right tabular-nums text-slate-500">$${formatMoney(item.discount, 0)}</td>
-              <td class="px-4 py-2.5 text-right tabular-nums font-semibold text-slate-900">$${formatMoney(item.sales, 0)}</td>
-              <td class="px-4 py-2.5 text-right tabular-nums text-slate-600">${item.appliedRate}%</td>
-              <td class="px-4 py-2.5 text-right tabular-nums font-semibold text-tealaccent">$${formatMoney(item.itemPayout)}</td>
-              <td class="px-4 py-2.5 text-right whitespace-nowrap">${stockHtml}</td>
+              <td class="px-4 py-2.5 font-medium text-slate-800 whitespace-nowrap">${escapeHtml(it.vendor)}</td>
+              <td class="px-4 py-2.5 text-slate-800">${escapeHtml(it.name)}</td>
+              <td class="px-4 py-2.5 text-right tabular-nums text-slate-700">${formatCurrency(it.unitPrice)}</td>
+              <td class="px-4 py-2.5 text-right tabular-nums font-medium text-slate-800">${formatQty(it.qty)}</td>
+              <td class="px-4 py-2.5 text-right tabular-nums text-slate-600">${formatCurrency(it.discount)}</td>
+              <td class="px-4 py-2.5 text-right tabular-nums font-semibold text-slate-900">${formatCurrency(it.sales)}</td>
+              <td class="px-4 py-2.5 text-right tabular-nums text-navy font-semibold">${formatRate(it.appliedRate)}</td>
+              <td class="px-4 py-2.5 text-right tabular-nums font-bold text-tealaccent">${formatCurrency(it.itemPayout)}</td>
+              <td class="px-4 py-2.5 text-right whitespace-nowrap">${stockBadge}</td>
             </tr>
           `;
-        })
-        .join('');
-    }
-
-    /**
-     * 渲染區塊 C：單一廠商專屬正式 A4 請款單
-     */
-    function renderVendorInvoiceSection() {
-      const vendorName = state.selectedInvoiceVendor;
-      if (!vendorName) return;
-
-      const profile = getVendorInvoiceProfile(vendorName);
-      const calc = computeSingleVendorInvoiceData(vendorName, profile.calcBasis);
-
-      document.getElementById('invoiceVendorSelect').value = vendorName;
-      document.getElementById('quickInvoiceVendorSelect').value = vendorName;
-      document.getElementById('invoiceCalcBasis').value = profile.calcBasis;
-      document.getElementById('invBasisLabel').textContent =
-        profile.calcBasis === 'prefix3'
-          ? '依該廠商底下各貨號前 3 碼各自比例加總'
-          : `依該廠商設定之拆帳比例（${getVendorRate(vendorName)}%）`;
-
-      document.getElementById('invOrgTitle').value = profile.orgTitle;
-      document.getElementById('invDocNo').value = profile.docNo;
-      document.getElementById('invPeriod').value = profile.period;
-      document.getElementById('invCreatedDate').value = profile.createdDate;
-      document.getElementById('invVendorName').textContent = vendorName;
-      document.getElementById('invVendorTaxId').value = profile.taxId;
-      document.getElementById('invVendorContact').value = profile.contact;
-      document.getElementById('invBankName').value = profile.bankName;
-      document.getElementById('invBankBranch').value = profile.bankBranch;
-      document.getElementById('invAccountName').value = profile.accountName;
-      document.getElementById('invAccountNo').value = profile.accountNo;
-      document.getElementById('invNote').value = profile.note;
-
-      document.getElementById('invSumQty').textContent = formatNumber(calc.totalQty);
-      document.getElementById('invSumSales').textContent = `$${formatMoney(calc.totalSales, 0)}`;
-      document.getElementById('invSumExTax').textContent = `$${formatMoney(calc.payoutExTax)}`;
-      document.getElementById('invSumVat').textContent = `$${formatMoney(calc.payoutVat)}`;
-      document.getElementById('invSumTotalPayout').textContent = `$${formatMoney(calc.totalPayout)}`;
-
-      const prefixWrap = document.getElementById('invPrefixSubtotalWrap');
-      const prefixBody = document.getElementById('invPrefixSubtotalBody');
-      if (profile.calcBasis === 'prefix3') {
-        prefixWrap.classList.remove('hidden');
-        prefixBody.innerHTML = calc.prefixSubtotals
-          .map(
-            (g) => `
-            <tr>
-              <td class="px-3 py-1.5 font-mono font-bold text-navy">${escapeHtml(g.prefix3)}</td>
-              <td class="px-3 py-1.5 text-slate-600">${escapeHtml(g.note || '—')}</td>
-              <td class="px-3 py-1.5 text-right tabular-nums">${formatNumber(g.skuCount)}</td>
-              <td class="px-3 py-1.5 text-right tabular-nums">${formatNumber(g.qty)}</td>
-              <td class="px-3 py-1.5 text-right tabular-nums">$${formatMoney(g.sales, 0)}</td>
-              <td class="px-3 py-1.5 text-right tabular-nums">${g.appliedRate}%</td>
-              <td class="px-3 py-1.5 text-right tabular-nums font-semibold text-tealaccent">$${formatMoney(g.payout)}</td>
-            </tr>
-          `
-          )
-          .join('');
-      } else {
-        prefixWrap.classList.add('hidden');
-        prefixBody.innerHTML = '';
+        }).join('');
       }
 
-      document.getElementById('invDetailCountLabel').textContent = `共 ${calc.detailedItems.length} 項商品`;
-      document.getElementById('invDetailBody').innerHTML = calc.detailedItems
-        .map(
-          (item) => `
-          <tr>
-            <td class="px-3 py-1.5 font-mono tabular-nums text-slate-600 whitespace-nowrap">${escapeHtml(item.sku)}</td>
-            <td class="px-3 py-1.5 text-slate-900">${escapeHtml(item.name)}</td>
-            <td class="px-3 py-1.5 text-right tabular-nums">$${formatMoney(item.unitPrice, 0)}</td>
-            <td class="px-3 py-1.5 text-right tabular-nums">${formatNumber(item.qty)}</td>
-            <td class="px-3 py-1.5 text-right tabular-nums text-slate-500">$${formatMoney(item.discount, 0)}</td>
-            <td class="px-3 py-1.5 text-right tabular-nums font-medium">$${formatMoney(item.sales, 0)}</td>
-            <td class="px-3 py-1.5 text-right tabular-nums">${item.appliedRate}%</td>
-            <td class="px-3 py-1.5 text-right tabular-nums font-semibold text-tealaccent">$${formatMoney(item.itemPayout)}</td>
-          </tr>
-        `
-        )
-        .join('');
+      function renderVendorInvoice() {
+        const vendorName = state.selectedInvoiceVendor;
+        const data = computeInvoiceData(vendorName, state.invoiceCalcBasis);
+        const profile = getVendorProfile(vendorName);
 
-      document.getElementById('invDetailFoot').innerHTML = `
-        <tr>
-          <td colspan="3" class="px-3 py-2">合計</td>
-          <td class="px-3 py-2 text-right tabular-nums">${formatNumber(calc.totalQty)}</td>
-          <td class="px-3 py-2"></td>
-          <td class="px-3 py-2 text-right tabular-nums">$${formatMoney(calc.totalSales, 0)}</td>
-          <td class="px-3 py-2 text-right text-slate-500 font-normal">—</td>
-          <td class="px-3 py-2 text-right tabular-nums text-tealaccent">$${formatMoney(calc.totalPayout)}</td>
-        </tr>
-      `;
-    }
+        document.getElementById('invOrgTitle').value = state.orgName || '財團法人張榮發基金會';
+        const cleanPeriodCode = (state.period || '202611').replace(/[^0-9]/g, '').slice(0, 8) || '202611';
+        const vendorCode = vendorName ? vendorName.replace(/[^\u4e00-\u9fffA-Za-z0-9]/g, '').slice(0, 6) : 'VND';
+        document.getElementById('invDocNo').value = `INV-${cleanPeriodCode}-${vendorCode}`;
+        document.getElementById('invPeriod').value = state.period || '';
+        document.getElementById('invCreatedDate').value = state.createdDate || '';
 
-    /**
-     * 切換頁籤樣式與顯示區塊
-     */
-    function syncActiveTabUI() {
-      const tabMap = {
-        vendor: document.getElementById('tabVendor'),
-        prefix3: document.getElementById('tabPrefix3'),
-        invoice: document.getElementById('tabInvoice'),
-      };
-      Object.entries(tabMap).forEach(([key, btn]) => {
-        const isActive = state.activeTab === key;
-        btn.setAttribute('aria-selected', String(isActive));
-        btn.className = isActive
-          ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-navy text-white shadow-sm inline-flex items-center gap-1.5'
-          : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100 inline-flex items-center gap-1.5';
-      });
+        document.getElementById('invBasisLabel').textContent = state.invoiceCalcBasis === 'prefix3'
+          ? '依該廠商底下各貨號前 3 碼各自比例加總'
+          : `依該廠商設定之拆帳比例（${formatRate(data.vendorRate)}）`;
 
-      const isInvoice = state.activeTab === 'invoice';
-      document.getElementById('summaryCardSection').classList.toggle('hidden', isInvoice);
-      document.getElementById('detailCardSection').classList.toggle('hidden', isInvoice);
-      document.getElementById('vendorInvoiceSection').classList.toggle('hidden', !isInvoice);
-    }
+        document.getElementById('invVendorName').textContent = vendorName || '—';
+        document.getElementById('invVendorTaxId').value = profile.taxId;
+        document.getElementById('invVendorContact').value = profile.contact;
+        document.getElementById('invBankName').value = profile.bankName;
+        document.getElementById('invBankCode').value = profile.bankCode;
+        document.getElementById('invBankAccount').value = profile.bankAccount;
+        document.getElementById('invAccountHolder').value = profile.accountHolder || (vendorName || '');
+        document.getElementById('invRemarks').value = profile.remarks;
 
-    /**
-     * 同步控制項 UI 與目前 state
-     */
-    function syncControlsUI() {
-      document.getElementById('globalVendorRate').value = state.globalVendorRate;
-      const orgRate = Math.round((100 - state.globalVendorRate + Number.EPSILON) * 100) / 100;
-      document.getElementById('globalOrgRateDisplay').textContent = String(orgRate);
-      document.getElementById('roundingMode').value = state.roundingMode;
-      document.getElementById('taxMode').value = state.taxMode;
-    }
+        const prefixBox = document.getElementById('invPrefixSubtotalBox');
+        const prefixBody = document.getElementById('invPrefixSubtotalBody');
+        if (state.invoiceCalcBasis === 'prefix3' && data.prefixSubtotals.length > 0) {
+          prefixBox.classList.remove('hidden');
+          prefixBody.innerHTML = data.prefixSubtotals.map((g) => `
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-navy">${escapeHtml(g.prefix3)}</td>
+              <td class="px-3 py-2 text-right tabular-nums">${formatQty(g.skuCount)}</td>
+              <td class="px-3 py-2 text-right tabular-nums">${formatQty(g.qty)}</td>
+              <td class="px-3 py-2 text-right tabular-nums font-medium">${formatCurrency(g.sales)}</td>
+              <td class="px-3 py-2 text-right tabular-nums font-semibold text-navy">${formatRate(g.rate)}</td>
+              <td class="px-3 py-2 text-right tabular-nums font-bold text-tealaccent">${formatCurrency(g.payout)}</td>
+            </tr>
+          `).join('');
+        } else {
+          prefixBox.classList.add('hidden');
+          prefixBody.innerHTML = '';
+        }
 
-    /**
-     * 重新渲染整個儀表板、雙表格與單一廠商專屬請款單
-     */
-    function renderAll() {
-      syncControlsUI();
-      syncActiveTabUI();
-      const { vendorRows, totals } = computeSummaryData();
-      renderHeaderAndVerification(totals);
-      renderKpis(vendorRows, totals);
-      renderVendorFilterOptions(vendorRows);
-      renderVendorSummaryTable(vendorRows, totals);
-      renderDetailTable();
-      renderVendorInvoiceSection();
-    }
+        document.getElementById('invItemCountBadge').textContent = `共 ${data.detailedItems.length} 筆品項`;
+        const detailBody = document.getElementById('invDetailBody');
+        if (!data.detailedItems.length) {
+          detailBody.innerHTML = `<tr><td colspan="8" class="px-3 py-6 text-center text-slate-400">此廠商目前無銷售明細</td></tr>`;
+        } else {
+          detailBody.innerHTML = data.detailedItems.map((it) => `
+            <tr>
+              <td class="px-3 py-2 font-mono text-xs tabular-nums">${escapeHtml(it.sku)}</td>
+              <td class="px-3 py-2 font-mono text-xs font-semibold text-navy">${escapeHtml(it.prefix3)}</td>
+              <td class="px-3 py-2 text-slate-800">${escapeHtml(it.name)}</td>
+              <td class="px-3 py-2 text-right tabular-nums">${formatCurrency(it.unitPrice)}</td>
+              <td class="px-3 py-2 text-right tabular-nums">${formatQty(it.qty)}</td>
+              <td class="px-3 py-2 text-right tabular-nums font-medium">${formatCurrency(it.sales)}</td>
+              <td class="px-3 py-2 text-right tabular-nums text-navy font-semibold">${formatRate(it.appliedRate)}</td>
+              <td class="px-3 py-2 text-right tabular-nums font-bold text-tealaccent">${formatCurrency(it.itemPayout)}</td>
+            </tr>
+          `).join('');
+        }
 
-    /**
-     * 匯出三工作表 Excel (.xlsx)：「廠商拆帳統計」、「依貨號前3碼拆帳統計」與「銷售明細」
-     */
-    function exportToExcel() {
-      try {
-        const { vendorRows, totals } = computeSummaryData();
-        const { prefixRows, totals: pTotals } = computePrefix3SummaryData();
-        const showVat = state.taxMode === 'vat5';
+        document.getElementById('invTotalQty').textContent = formatQty(data.totalQty);
+        document.getElementById('invTotalSales').textContent = formatCurrency(data.totalSales);
+        document.getElementById('invOrgKeep').textContent = formatCurrency(data.orgKeep);
+        document.getElementById('invTotalPayout').textContent = formatCurrency(data.totalPayout);
 
-        // 工作表 1：廠商拆帳統計
-        const summarySheetData = [
-          [`${state.meta.orgName}｜${state.meta.reportTitle} - 廠商拆帳統計`],
-          [`對帳區間：${state.meta.period}`, `製作日期：${state.meta.createdDate}`],
-          [],
-          showVat
-            ? ['廠商名稱', '品項數', '銷售總數量', '銷售總金額', '原表成本合計', '廠商拆帳比例(%)', '廠商請款金額', '未稅參考額', '5%稅額參考', '本單位留存金額']
-            : ['廠商名稱', '品項數', '銷售總數量', '銷售總金額', '原表成本合計', '廠商拆帳比例(%)', '廠商請款金額', '本單位留存金額'],
-          ...vendorRows.map((r) =>
-            showVat
-              ? [r.vendor, r.skuCount, r.totalQty, r.totalSales, r.totalCost, r.vendorRate, r.vendorPayout, r.payoutExTax, r.payoutVat, r.orgRetained]
-              : [r.vendor, r.skuCount, r.totalQty, r.totalSales, r.totalCost, r.vendorRate, r.vendorPayout, r.orgRetained]
-          ),
-          showVat
-            ? ['總計', totals.skuCount, totals.totalQty, totals.totalSales, totals.totalCost, '', totals.vendorPayout, totals.payoutExTax, totals.payoutVat, totals.orgRetained]
-            : ['總計', totals.skuCount, totals.totalQty, totals.totalSales, totals.totalCost, '', totals.vendorPayout, totals.orgRetained],
+        const vatRow = document.getElementById('invVatRow');
+        if (state.taxMode === 'vat5') {
+          vatRow.classList.remove('hidden');
+          document.getElementById('invTaxBreakdown').textContent = `${formatCurrency(data.payoutExTax)} / ${formatCurrency(data.payoutVat)}`;
+        } else {
+          vatRow.classList.add('hidden');
+        }
+      }
+
+      function renderAll() {
+        const vendorRows = computeVendorSummaries(state.items);
+        const prefixRows = computePrefix3Summaries(state.items);
+
+        renderHeaderAndVerification();
+        renderKpis(vendorRows);
+        renderTabsAndSelectors(vendorRows);
+        renderSummaryTable(vendorRows, prefixRows);
+        renderDetailTable();
+        renderVendorInvoice();
+      }
+
+      function exportWorkbook(wb, filename) {
+        if (typeof XLSX === 'undefined') {
+          showToast('尚未載入 SheetJS，無法匯出 Excel 檔案。', 'error');
+          return;
+        }
+        XLSX.writeFile(wb, filename);
+      }
+
+      function handleExportAllExcel() {
+        const vendorRows = computeVendorSummaries(state.items);
+        const prefixRows = computePrefix3Summaries(state.items);
+        const wb = XLSX.utils.book_new();
+
+        const vendorSheetData = [
+          [state.orgName, `${state.reportTitle} — 依廠商拆帳彙總`],
+          ['對帳區間', state.period, '', '製作日期', state.createdDate],
+          ['廠商名稱', '包含貨號前3碼', '品項數', '銷售數量', '銷售總金額', '拆帳比例(%)', '廠商請款金額', '本單位留存額'],
+          ...vendorRows.map((r) => [
+            r.vendor,
+            r.prefixes.join('、'),
+            r.skuCount,
+            r.qty,
+            r.sales,
+            r.rate,
+            r.payout,
+            r.orgKeep,
+          ]),
         ];
+        const wsVendor = XLSX.utils.aoa_to_sheet(vendorSheetData);
+        XLSX.utils.book_append_sheet(wb, wsVendor, '依廠商拆帳彙總');
 
-        // 工作表 2：依貨號前3碼拆帳統計
         const prefixSheetData = [
-          [`${state.meta.orgName}｜${state.meta.reportTitle} - 依貨號前3碼拆帳統計`],
-          [`對帳區間：${state.meta.period}`, `製作日期：${state.meta.createdDate}`],
-          [],
-          showVat
-            ? ['貨號前3碼', '群組備註', '品項數', '銷售總數量', '銷售總金額', '拆帳比例(%)', '群組請款金額', '未稅參考額', '5%稅額參考', '本單位留存金額']
-            : ['貨號前3碼', '群組備註', '品項數', '銷售總數量', '銷售總金額', '拆帳比例(%)', '群組請款金額', '本單位留存金額'],
-          ...prefixRows.map((r) =>
-            showVat
-              ? [r.prefix3, r.note, r.skuCount, r.totalQty, r.totalSales, r.vendorRate, r.vendorPayout, r.payoutExTax, r.payoutVat, r.orgRetained]
-              : [r.prefix3, r.note, r.skuCount, r.totalQty, r.totalSales, r.vendorRate, r.vendorPayout, r.orgRetained]
-          ),
-          showVat
-            ? ['總計', '', pTotals.skuCount, pTotals.totalQty, pTotals.totalSales, '', pTotals.vendorPayout, pTotals.payoutExTax, pTotals.payoutVat, pTotals.orgRetained]
-            : ['總計', '', pTotals.skuCount, pTotals.totalQty, pTotals.totalSales, '', pTotals.vendorPayout, pTotals.orgRetained],
+          [state.orgName, `${state.reportTitle} — 依貨號前3碼拆帳統計`],
+          ['對帳區間', state.period, '', '製作日期', state.createdDate],
+          ['貨號前3碼', '涵蓋廠商', '品項數', '銷售數量', '銷售總金額', '拆帳比例(%)', '群組請款金額', '本單位留存額'],
+          ...prefixRows.map((r) => [
+            r.prefix3,
+            r.vendors.join('、'),
+            r.skuCount,
+            r.qty,
+            r.sales,
+            r.rate,
+            r.payout,
+            r.orgKeep,
+          ]),
         ];
+        const wsPrefix = XLSX.utils.aoa_to_sheet(prefixSheetData);
+        XLSX.utils.book_append_sheet(wb, wsPrefix, '依貨號前3碼統計');
 
-        // 工作表 3：銷售明細
         const detailSheetData = [
-          ['管理貨號', '貨號前3碼', '廠商', '品名', '單價', '數量', '折扣', '售價', '原表成本', '適用拆帳比例(%)', '品項廠商請款額', '總庫存'],
-          ...state.items.map((item) => {
-            const prefix3 = getSkuPrefix3(item.sku);
-            const rate = getVendorRate(item.vendor);
-            const payout = applyRounding(item.sales * (rate / 100));
+          ['管理貨號', '貨號前3碼', '廠商', '品名', '單價', '數量', '折扣', '售價', '成本', '毛利', '適用拆帳(%)', '品項請款額', '總庫存'],
+          ...state.items.map((it) => {
+            const p3 = it.prefix3 || UNCLASSIFIED_PREFIX;
+            const rate = state.activeTab === 'prefix3' ? getPrefixRate(p3) : getVendorRate(it.vendor);
+            const payout = applyRounding(it.sales * (rate / 100));
             return [
-              item.sku,
-              prefix3,
-              item.vendor,
-              item.name,
-              item.unitPrice,
-              item.qty,
-              item.discount,
-              item.sales,
-              item.cost,
+              it.sku,
+              p3,
+              it.vendor,
+              it.name,
+              it.unitPrice,
+              it.qty,
+              it.discount,
+              it.sales,
+              it.cost,
+              it.profit,
               rate,
               payout,
-              item.stock,
+              it.stock,
             ];
           }),
         ];
-
-        const wb = XLSX.utils.book_new();
-        const wsSummary = XLSX.utils.aoa_to_sheet(summarySheetData);
-        const wsPrefix = XLSX.utils.aoa_to_sheet(prefixSheetData);
         const wsDetail = XLSX.utils.aoa_to_sheet(detailSheetData);
-
-        XLSX.utils.book_append_sheet(wb, wsSummary, '廠商拆帳統計');
-        XLSX.utils.book_append_sheet(wb, wsPrefix, '依貨號前3碼拆帳統計');
         XLSX.utils.book_append_sheet(wb, wsDetail, '銷售明細');
 
-        const safePeriod = (state.meta.period || '對帳單').replace(/[^\d~_-]+/g, '').replace(/^_+|_+$/g, '');
-        const fileName = `廠商拆帳請款單_${safePeriod || '報表'}.xlsx`;
-        XLSX.writeFile(wb, fileName);
-        showToast(`已成功匯出 Excel 檔案：${fileName}`, 'success');
-      } catch (err) {
-        console.error(err);
-        showToast(`匯出失敗：${err.message || '無法產生 Excel 檔案'}`, 'error');
+        const stamp = (state.createdDate || new Date().toISOString().slice(0, 10)).replace(/[^0-9]/g, '');
+        exportWorkbook(wb, `商品銷售拆帳統計_${stamp || 'export'}.xlsx`);
+        showToast('已匯出完整 Excel 報表（含依廠商彙總、依貨號前3碼統計與銷售明細）。', 'success');
       }
-    }
 
-    /**
-     * 匯出單一廠商獨立 Excel (.xlsx)：僅包含該廠商請款摘要與銷售明細
-     */
-    function exportSingleVendorExcel() {
-      try {
+      function handleExportSingleVendorExcel() {
         const vendorName = state.selectedInvoiceVendor;
-        if (!vendorName) return;
-        const profile = getVendorInvoiceProfile(vendorName);
-        const calc = computeSingleVendorInvoiceData(vendorName, profile.calcBasis);
-
-        const summaryRows = [
-          [`${profile.orgTitle}｜廠商寄售商品對帳請款單`],
-          ['請款單編號', profile.docNo, '對帳區間', profile.period],
-          ['製表日期', profile.createdDate, '計算依據', profile.calcBasis === 'prefix3' ? '依貨號前3碼各自比例加總' : '依廠商設定拆帳比例'],
-          ['請款廠商', vendorName, '統一編號', profile.taxId],
-          ['聯絡窗口', profile.contact, '匯款銀行／分行', `${profile.bankName} ${profile.bankBranch}`.trim()],
-          ['匯款戶名', profile.accountName, '匯款帳號', profile.accountNo],
-          ['備註說明', profile.note],
-          [],
-          ['銷售總數量', '銷售總金額', '未稅請款金額', '5% 營業稅參考', '含稅請款總額'],
-          [calc.totalQty, calc.totalSales, calc.payoutExTax, calc.payoutVat, calc.totalPayout],
-        ];
-
-        const detailRows = [
-          ['管理貨號', '貨號前3碼', '品名', '單價', '數量', '折扣', '售價', '適用拆帳比例(%)', '拆帳金額'],
-          ...calc.detailedItems.map((item) => [
-            item.sku,
-            item.prefix3,
-            item.name,
-            item.unitPrice,
-            item.qty,
-            item.discount,
-            item.sales,
-            item.appliedRate,
-            item.itemPayout,
-          ]),
-          ['合計', '', '', '', calc.totalQty, '', calc.totalSales, '', calc.totalPayout],
-        ];
-
+        if (!vendorName) {
+          showToast('請先選擇要匯出的廠商。', 'warn');
+          return;
+        }
+        const data = computeInvoiceData(vendorName, state.invoiceCalcBasis);
+        const profile = getVendorProfile(vendorName);
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summaryRows), '請款單摘要');
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(detailRows), '廠商銷售明細');
 
-        const safeVendor = vendorName.replace(/[\\/:*?"<>|\s]+/g, '_');
-        const fileName = `${profile.docNo || '請款單'}_${safeVendor}.xlsx`;
-        XLSX.writeFile(wb, fileName);
-        showToast(`已匯出「${vendorName}」獨立請款單 Excel：${fileName}`, 'success');
-      } catch (err) {
-        console.error(err);
-        showToast(`匯出單一廠商 Excel 失敗：${err.message || ''}`, 'error');
+        const summaryAoa = [
+          [document.getElementById('invOrgTitle').value || state.orgName, '廠商寄售商品對帳請款單'],
+          ['請款單編號', document.getElementById('invDocNo').value, '', '對帳區間', document.getElementById('invPeriod').value],
+          ['請款廠商', vendorName, '', '製表日期', document.getElementById('invCreatedDate').value],
+          ['統一編號', profile.taxId || '—', '', '聯絡窗口', profile.contact || '—'],
+          ['匯款銀行', `${profile.bankCode ? profile.bankCode + ' ' : ''}${profile.bankName || '—'}`, '', '匯款帳號', profile.bankAccount || '—'],
+          ['帳戶戶名', profile.accountHolder || vendorName, '', '計算依據', document.getElementById('invBasisLabel').textContent],
+          [],
+          ['銷售總數量', '銷售總金額', '本單位留存額', '本期應付廠商請款總額'],
+          [data.totalQty, data.totalSales, data.orgKeep, data.totalPayout],
+          [],
+          ['管理貨號', '貨號前3碼', '品名', '單價', '數量', '售價', '拆帳比例(%)', '請款金額'],
+          ...data.detailedItems.map((it) => [
+            it.sku,
+            it.prefix3,
+            it.name,
+            it.unitPrice,
+            it.qty,
+            it.sales,
+            it.appliedRate,
+            it.itemPayout,
+          ]),
+        ];
+
+        const ws = XLSX.utils.aoa_to_sheet(summaryAoa);
+        const safeSheetName = vendorName.replace(/[\\/?*[\]:]/g, '').slice(0, 28) || '廠商請款單';
+        XLSX.utils.book_append_sheet(wb, ws, safeSheetName);
+
+        const safeFileVendor = vendorName.replace(/[\\/:*?"<>|]/g, '_');
+        exportWorkbook(wb, `請款單_${safeFileVendor}_${state.period || ''}.xlsx`);
+        showToast(`已匯出「${vendorName}」專屬請款單 Excel。`, 'success');
       }
-    }
 
-    /**
-     * 觸發單一廠商正式 A4 請款單列印／另存 PDF
-     */
-    function printSingleVendorInvoice() {
-      document.body.classList.add('printing-vendor-invoice');
-      const cleanup = () => {
-        document.body.classList.remove('printing-vendor-invoice');
-        window.removeEventListener('afterprint', cleanup);
-      };
-      window.addEventListener('afterprint', cleanup);
-      window.print();
-      setTimeout(cleanup, 1000);
-    }
-
-    /**
-     * 綁定所有畫面互動事件
-     */
-    function bindEvents() {
-      // 關閉通知訊息列
-      document.getElementById('toastClose').addEventListener('click', () => {
-        document.getElementById('toastBanner').classList.add('hidden');
-      });
-
-      // 檔案選擇上傳
-      document.getElementById('fileInput').addEventListener('change', (e) => {
-        handleFilesUpload(e.target.files);
-      });
-
-      // 拖曳上傳區事件
-      const dropzone = document.getElementById('dropzone');
-      ['dragenter', 'dragover'].forEach((evtName) => {
-        dropzone.addEventListener(evtName, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          dropzone.classList.add('dropzone-active');
+      function persistPrefs() {
+        saveJsonStorage(STORAGE_KEYS.prefs, {
+          globalRate: state.globalRate,
+          roundingMode: state.roundingMode,
+          taxMode: state.taxMode,
+          invoiceCalcBasis: state.invoiceCalcBasis,
         });
-      });
-      ['dragleave', 'drop'].forEach((evtName) => {
-        dropzone.addEventListener(evtName, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          dropzone.classList.remove('dropzone-active');
-        });
-      });
-      dropzone.addEventListener('drop', (e) => {
-        const files = e.dataTransfer && e.dataTransfer.files;
-        if (files && files.length) {
-          handleFilesUpload(files);
-        }
-      });
+      }
 
-      // 載入內建範例資料按鈕
-      document.getElementById('btnLoadSample').addEventListener('click', () => {
-        state.meta = structuredClone(SAMPLE_DATA.meta);
-        state.items = structuredClone(SAMPLE_DATA.items);
-        state.filterVendor = '';
-        state.filterPrefix = '';
-        state.searchKeyword = '';
-        document.getElementById('searchKeyword').value = '';
-        renderAll();
-        showToast('已重新載入內建範例報表（財團法人張榮發基金會・5 筆明細）。', 'info');
-      });
+      function bindEvents() {
+        const fileInput = document.getElementById('fileInput');
+        const dropzone = document.getElementById('dropzone');
 
-      // 統計模式切換：依廠商 / 依貨號前 3 碼
-      document.getElementById('tabModeVendor').addEventListener('click', () => {
-        if (state.groupMode === 'vendor') return;
-        state.groupMode = 'vendor';
-        savePreferences();
-        renderAll();
-      });
-      document.getElementById('tabModePrefix').addEventListener('click', () => {
-        if (state.groupMode === 'prefix3') return;
-        state.groupMode = 'prefix3';
-        savePreferences();
-        renderAll();
-      });
-
-      // 全域廠商分潤比例變更
-      document.getElementById('globalVendorRate').addEventListener('input', (e) => {
-        const nextRate = clampRate(e.target.value);
-        state.globalVendorRate = nextRate;
-        const orgRate = Math.round((100 - nextRate + Number.EPSILON) * 100) / 100;
-        document.getElementById('globalOrgRateDisplay').textContent = String(orgRate);
-        savePreferences();
-        renderAll();
-      });
-
-      // 一鍵套用全域比例至目前模式的所有群組（廠商或貨號前 3 碼）
-      document.getElementById('btnApplyGlobalToAll').addEventListener('click', () => {
-        if (state.groupMode === 'prefix3') {
-          const uniquePrefixes = [...new Set(state.items.map((item) => getSkuPrefix3(item.sku)))];
-          uniquePrefixes.forEach((p) => {
-            state.prefixRates[p] = state.globalVendorRate;
-          });
-          savePreferences();
-          renderAll();
-          showToast(`已將全域比例 ${state.globalVendorRate}% 套用至全部 ${uniquePrefixes.length} 組貨號前 3 碼並儲存設定。`, 'success');
-        } else {
-          const uniqueVendors = [...new Set(state.items.map((item) => item.vendor))];
-          uniqueVendors.forEach((v) => {
-            state.vendorRates[v] = state.globalVendorRate;
-          });
-          savePreferences();
-          renderAll();
-          showToast(`已將全域比例 ${state.globalVendorRate}% 套用至全部 ${uniqueVendors.length} 家廠商並儲存設定。`, 'success');
-        }
-      });
-
-      // 進位方式切換
-      document.getElementById('roundingMode').addEventListener('change', (e) => {
-        state.roundingMode = e.target.value;
-        savePreferences();
-        renderAll();
-      });
-
-      // 稅別試算選項切換
-      document.getElementById('taxMode').addEventListener('change', (e) => {
-        state.taxMode = e.target.value;
-        savePreferences();
-        renderAll();
-      });
-
-      // 明細表廠商篩選
-      document.getElementById('filterVendor').addEventListener('change', (e) => {
-        state.filterVendor = e.target.value;
-        renderDetailTable();
-      });
-
-      // 明細表貨號前 3 碼篩選與清除標籤按鈕
-      document.getElementById('filterPrefix3').addEventListener('change', (e) => {
-        state.filterPrefix3 = e.target.value;
-        renderAll();
-      });
-      document.getElementById('btnClearPrefixFilter').addEventListener('click', () => {
-        state.filterPrefix3 = '';
-        renderAll();
-      });
-
-      // 主頁籤切換（依廠商統計 / 依貨號前 3 碼統計 / 單一廠商請款單）
-      document.getElementById('tabVendor').addEventListener('click', () => {
-        state.activeTab = 'vendor';
-        renderAll();
-      });
-      document.getElementById('tabPrefix3').addEventListener('click', () => {
-        state.activeTab = 'prefix3';
-        renderAll();
-      });
-      document.getElementById('tabInvoice').addEventListener('click', () => {
-        state.activeTab = 'invoice';
-        renderAll();
-      });
-
-      // 快速切換廠商請款單下拉選單
-      document.getElementById('quickInvoiceVendorSelect').addEventListener('change', (e) => {
-        state.selectedInvoiceVendor = e.target.value;
-        state.activeTab = 'invoice';
-        renderAll();
-      });
-
-      // 請款單工具列廠商切換與計算依據切換
-      document.getElementById('invoiceVendorSelect').addEventListener('change', (e) => {
-        state.selectedInvoiceVendor = e.target.value;
-        renderVendorInvoiceSection();
-      });
-      document.getElementById('invoiceCalcBasis').addEventListener('change', (e) => {
-        updateVendorInvoiceProfile(state.selectedInvoiceVendor, { calcBasis: e.target.value });
-        renderVendorInvoiceSection();
-      });
-
-      // 請款單可編輯欄位即時記憶至 localStorage（依廠商各自儲存）
-      const invoiceFieldMap = {
-        invOrgTitle: 'orgTitle',
-        invDocNo: 'docNo',
-        invPeriod: 'period',
-        invCreatedDate: 'createdDate',
-        invVendorTaxId: 'taxId',
-        invVendorContact: 'contact',
-        invBankName: 'bankName',
-        invBankBranch: 'bankBranch',
-        invAccountName: 'accountName',
-        invAccountNo: 'accountNo',
-        invNote: 'note',
-      };
-      Object.entries(invoiceFieldMap).forEach(([elId, prop]) => {
-        document.getElementById(elId).addEventListener('input', (e) => {
-          updateVendorInvoiceProfile(state.selectedInvoiceVendor, { [prop]: e.target.value });
-        });
-      });
-
-      // 單一廠商匯出 Excel 與列印／另存 PDF
-      document.getElementById('btnExportVendorExcel').addEventListener('click', exportSingleVendorExcel);
-      document.getElementById('btnPrintVendorInvoice').addEventListener('click', printSingleVendorInvoice);
-
-      // 明細表關鍵字搜尋
-      document.getElementById('searchKeyword').addEventListener('input', (e) => {
-        state.searchKeyword = e.target.value;
-        renderDetailTable();
-      });
-
-      // 明細表欄位排序
-      document.querySelectorAll('th[data-sort]').forEach((th) => {
-        th.addEventListener('click', () => {
-          const key = th.getAttribute('data-sort');
-          if (state.sortKey === key) {
-            state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
-          } else {
-            state.sortKey = key;
-            state.sortDir = key === 'name' || key === 'vendor' || key === 'sku' || key === 'prefix3' ? 'asc' : 'desc';
+        fileInput.addEventListener('change', async (e) => {
+          const files = e.target.files;
+          if (files && files.length > 0) {
+            await handleFilesUpload(files);
           }
+          e.target.value = '';
+        });
+
+        ['dragenter', 'dragover'].forEach((evtName) => {
+          dropzone.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzone.classList.add('dropzone-active');
+          });
+        });
+
+        ['dragleave', 'drop'].forEach((evtName) => {
+          dropzone.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzone.classList.remove('dropzone-active');
+          });
+        });
+
+        dropzone.addEventListener('drop', async (e) => {
+          const files = e.dataTransfer && e.dataTransfer.files;
+          if (files && files.length > 0) {
+            await handleFilesUpload(files);
+          }
+        });
+
+        document.getElementById('btnLoadSample').addEventListener('click', loadSampleData);
+
+        document.getElementById('toastClose').addEventListener('click', () => {
+          document.getElementById('toastBanner').classList.add('hidden');
+        });
+
+        document.getElementById('globalVendorRate').addEventListener('input', (e) => {
+          state.globalRate = clampRate(e.target.value);
+          persistPrefs();
+          renderAll();
+        });
+
+        document.getElementById('btnApplyGlobalToAll').addEventListener('click', () => {
+          if (state.activeTab === 'prefix3') {
+            const prefixes = getUniquePrefixes(state.items);
+            prefixes.forEach((p) => {
+              state.prefixRates[p] = state.globalRate;
+            });
+            saveJsonStorage(STORAGE_KEYS.prefixRates, state.prefixRates);
+            showToast(`已將全域拆帳比例 ${formatRate(state.globalRate)} 套用至目前所有貨號前 3 碼群組。`, 'success');
+          } else {
+            const vendors = getUniqueVendors(state.items);
+            vendors.forEach((v) => {
+              state.vendorRates[v] = state.globalRate;
+            });
+            saveJsonStorage(STORAGE_KEYS.vendorRates, state.vendorRates);
+            showToast(`已將全域拆帳比例 ${formatRate(state.globalRate)} 套用至目前所有廠商。`, 'success');
+          }
+          renderAll();
+        });
+
+        document.getElementById('roundingMode').addEventListener('change', (e) => {
+          state.roundingMode = e.target.value;
+          persistPrefs();
+          renderAll();
+        });
+
+        document.getElementById('taxMode').addEventListener('change', (e) => {
+          state.taxMode = e.target.value;
+          persistPrefs();
+          renderAll();
+        });
+
+        document.getElementById('tabVendor').addEventListener('click', () => {
+          state.activeTab = 'vendor';
+          renderAll();
+        });
+
+        document.getElementById('tabPrefix3').addEventListener('click', () => {
+          state.activeTab = 'prefix3';
+          renderAll();
+        });
+
+        document.getElementById('tabInvoice').addEventListener('click', () => {
+          state.activeTab = 'invoice';
+          renderAll();
+        });
+
+        document.getElementById('quickInvoiceVendorSelect').addEventListener('change', (e) => {
+          state.selectedInvoiceVendor = e.target.value;
+          state.activeTab = 'invoice';
+          renderAll();
+        });
+
+        document.getElementById('invoiceVendorSelect').addEventListener('change', (e) => {
+          state.selectedInvoiceVendor = e.target.value;
+          renderVendorInvoice();
+        });
+
+        document.getElementById('invoiceCalcBasis').addEventListener('change', (e) => {
+          state.invoiceCalcBasis = e.target.value;
+          persistPrefs();
+          renderVendorInvoice();
+        });
+
+        const summaryBody = document.getElementById('vendorSummaryBody');
+        summaryBody.addEventListener('input', (e) => {
+          const target = e.target;
+          if (target.classList.contains('vendor-rate-input')) {
+            const vendor = target.getAttribute('data-vendor-rate');
+            setVendorRate(vendor, target.value);
+            const vendorRows = computeVendorSummaries(state.items);
+            const prefixRows = computePrefix3Summaries(state.items);
+            renderKpis(vendorRows);
+            renderSummaryTable(vendorRows, prefixRows);
+            renderDetailTable();
+            renderVendorInvoice();
+          } else if (target.classList.contains('prefix-rate-input')) {
+            const prefix3 = target.getAttribute('data-prefix-rate');
+            setPrefixRate(prefix3, target.value);
+            const vendorRows = computeVendorSummaries(state.items);
+            const prefixRows = computePrefix3Summaries(state.items);
+            renderSummaryTable(vendorRows, prefixRows);
+            renderDetailTable();
+            renderVendorInvoice();
+          }
+        });
+
+        summaryBody.addEventListener('click', (e) => {
+          const openInvBtn = e.target.closest('.open-invoice-btn');
+          if (openInvBtn) {
+            const v = openInvBtn.getAttribute('data-open-invoice');
+            if (v) {
+              state.selectedInvoiceVendor = v;
+              state.activeTab = 'invoice';
+              renderAll();
+            }
+            return;
+          }
+
+          const prefixBtn = e.target.closest('.prefix-jump-btn');
+          if (prefixBtn) {
+            const p3 = prefixBtn.getAttribute('data-filter-prefix');
+            if (p3) {
+              state.filterPrefix3 = state.filterPrefix3 === p3 ? '' : p3;
+              document.getElementById('filterPrefix3').value = state.filterPrefix3;
+              renderTabsAndSelectors(computeVendorSummaries(state.items));
+              renderDetailTable();
+              document.getElementById('detailCardSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          }
+        });
+
+        document.getElementById('btnClearPrefixFilter').addEventListener('click', () => {
+          state.filterPrefix3 = '';
+          document.getElementById('filterPrefix3').value = '';
+          renderTabsAndSelectors(computeVendorSummaries(state.items));
           renderDetailTable();
         });
-      });
 
-      // 匯出 Excel 與列印
-      document.getElementById('btnExportExcel').addEventListener('click', exportToExcel);
-      document.getElementById('btnPrint').addEventListener('click', () => window.print());
-    }
+        document.getElementById('filterVendor').addEventListener('change', (e) => {
+          state.filterVendor = e.target.value;
+          renderDetailTable();
+        });
 
-    // 初始化應用程式
-    window.addEventListener('DOMContentLoaded', () => {
-      loadSavedPreferences();
+        document.getElementById('filterPrefix3').addEventListener('change', (e) => {
+          state.filterPrefix3 = e.target.value;
+          renderTabsAndSelectors(computeVendorSummaries(state.items));
+          renderDetailTable();
+        });
+
+        document.getElementById('searchKeyword').addEventListener('input', (e) => {
+          state.searchKeyword = e.target.value;
+          renderDetailTable();
+        });
+
+        document.querySelectorAll('#detailCardSection thead th[data-sort]').forEach((th) => {
+          th.addEventListener('click', () => {
+            const key = th.getAttribute('data-sort');
+            if (!key) return;
+            if (state.sortKey === key) {
+              state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+              state.sortKey = key;
+              state.sortDir = ['unitPrice', 'qty', 'discount', 'sales', 'appliedRate', 'itemPayout', 'stock'].includes(key) ? 'desc' : 'asc';
+            }
+            renderDetailTable();
+          });
+        });
+
+        const profileBindings = [
+          { id: 'invVendorTaxId', field: 'taxId' },
+          { id: 'invVendorContact', field: 'contact' },
+          { id: 'invBankName', field: 'bankName' },
+          { id: 'invBankCode', field: 'bankCode' },
+          { id: 'invBankAccount', field: 'bankAccount' },
+          { id: 'invAccountHolder', field: 'accountHolder' },
+          { id: 'invRemarks', field: 'remarks' },
+        ];
+
+        profileBindings.forEach(({ id, field }) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('input', (e) => {
+            updateVendorProfileField(state.selectedInvoiceVendor, field, e.target.value);
+          });
+        });
+
+        document.getElementById('btnExportExcel').addEventListener('click', handleExportAllExcel);
+        document.getElementById('btnExportVendorExcel').addEventListener('click', handleExportSingleVendorExcel);
+
+        document.getElementById('btnPrint').addEventListener('click', () => {
+          document.body.classList.remove('printing-vendor-invoice');
+          window.print();
+        });
+
+        document.getElementById('btnPrintVendorInvoice').addEventListener('click', () => {
+          document.body.classList.add('printing-vendor-invoice');
+          window.print();
+        });
+
+        window.addEventListener('afterprint', () => {
+          document.body.classList.remove('printing-vendor-invoice');
+        });
+      }
+
       bindEvents();
-      renderAll();
-    });
+      loadSampleData();
+    })();
   </script>
 </body>
 </html>
